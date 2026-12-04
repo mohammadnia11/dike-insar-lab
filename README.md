@@ -9,7 +9,7 @@
 An interactive, browser-based forward model of the surface deformation produced by **dikes, sills and magma reservoirs**, with **synthetic Sentinel-1, NISAR, ALOS-2 and TerraSAR-X interferograms** and a live **3D block model**.
 No installation, no server, no data upload: the whole lab is **one HTML file**.
 
-**[▶ Open the live lab](https://mohammadnia11.github.io/dike-insar-lab/)** &nbsp;·&nbsp; **[⬇ Download the app](https://github.com/mohammadnia11/dike-insar-lab/releases/latest/download/Dike_InSAR_Lab.html)** &nbsp;·&nbsp; [How it works](#%EF%B8%8F-how-it-works) &nbsp;·&nbsp; [Cite](#-citation)
+**[▶ Open the live lab](https://mohammadnia11.github.io/dike-insar-lab/)** &nbsp;·&nbsp; **[⬇ Download the app](#option-2--download-it-and-run-it-offline)** &nbsp;·&nbsp; [How it works](#%EF%B8%8F-how-it-works) &nbsp;·&nbsp; [Cite](#-citation)
 
 [![tests](https://github.com/mohammadnia11/dike-insar-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/mohammadnia11/dike-insar-lab/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
@@ -86,8 +86,8 @@ Open **<https://mohammadnia11.github.io/dike-insar-lab/>** in any modern browser
 
 ### Option 2 — Download it and run it offline
 
-1. Download [**Dike_InSAR_Lab.html**](https://github.com/mohammadnia11/dike-insar-lab/releases/latest/download/Dike_InSAR_Lab.html) (about 0.8 MB). It is the same file as [`index.html`](index.html) in this repository.
-2. Double-click it.
+1. Open [**`index.html`**](index.html) in this repository and click **Download raw file** (the ⬇ button at the top right of the file view). The file is about 0.8 MB. You can also right-click [this direct link](https://raw.githubusercontent.com/mohammadnia11/dike-insar-lab/main/index.html) and choose *Save link as…*, or press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd> on the live lab.
+2. Double-click the downloaded file.
 
 That is all. The file contains the complete application, including the 3D engine, so it works without an internet connection, from a USB stick or in a classroom without Wi-Fi.
 
