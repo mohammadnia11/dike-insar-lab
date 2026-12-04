@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use Dike InSAR Lab in teaching, outreach or research, please cite it as below."
+title: "Dike InSAR Lab: an interactive forward model of dike-induced surface deformation and synthetic interferograms"
+type: software
+authors:
+  - family-names: Mohammadnia
+    given-names: Mohammadhossein
+    orcid: "https://orcid.org/0009-0000-2193-2980"
+version: 1.0.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/mohammadnia11/dike-insar-lab"
+url: "https://mohammadnia11.github.io/dike-insar-lab/"
+abstract: >-
+  Dike InSAR Lab is a browser-based teaching and exploration tool for volcano geodesy.
+  It computes the surface displacement of rectangular tensile dislocations (dikes,
+  inclined sheets and sills; Okada, 1985) and Mogi point sources in an elastic
+  half-space, projects it onto the line of sight of radar satellites and shows
+  synthetic wrapped interferograms, unwrapped line-of-sight maps, profiles,
+  cross-sections and a 3D block model, with optional atmospheric noise, gradient
+  decorrelation and kinematic dike propagation. The whole application is one
+  self-contained HTML file.
+keywords:
+  - InSAR
+  - volcano geodesy
+  - dike intrusion
+  - surface deformation
+  - Okada
+  - Mogi
+  - interferogram
+  - forward model
+references:
+  - type: article
+    authors:
+      - family-names: Okada
+        given-names: Yoshimitsu
+    title: "Surface deformation due to shear and tensile faults in a half-space"
+    journal: "Bulletin of the Seismological Society of America"
+    volume: 75
+    issue: 4
+    start: 1135
+    end: 1154
+    year: 1985
+    doi: 10.1785/BSSA0750041135

@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  physics-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Physics tests (Okada, Mogi, line of sight)
+        run: node tests/physics.test.js
+
+      - name: index.html is up to date with src/ and vendor/
+        run: |
+          python3 tools/build.py --out /tmp/index.html
+          cmp /tmp/index.html index.html || (echo "index.html is stale: run python3 tools/build.py and commit the result" && exit 1)

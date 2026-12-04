@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dike InSAR Lab · Interactive dike deformation and interferogram simulator</title>
+<meta name="description" content="Interactive 3D forward model of surface deformation from magmatic dikes, sills and reservoirs, with synthetic Sentinel-1, NISAR and ALOS-2 interferograms. Okada (1985) and Mogi models running entirely in the browser.">
+<meta name="theme-color" content="#0b111b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dike InSAR Lab · Interactive dike deformation and interferogram simulator">
+<meta property="og:description" content="Build a dike, sill or magma reservoir and watch the ground deform in 3D, with synthetic Sentinel-1, NISAR and ALOS-2 interferograms. Runs entirely in the browser.">
+<meta property="og:url" content="https://mohammadnia11.github.io/dike-insar-lab/">
+<meta property="og:image" content="https://mohammadnia11.github.io/dike-insar-lab/docs/images/dashboard.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sb:340px;--r:12px}
+body.dark{--bg:#070b12;--bg2:#0b111b;--panel:#0f1622;--panel2:#131c2b;--line:#1d2839;--line2:#2a3850;--ink:#e9eef7;--ink2:#c2ccdc;--muted:#8592a9;--faint:#5d6a80;--accent:#5fb6ff;--accent2:#7ce0c3;--accent-ink:#04111e;--magma:#ff7a45;--track:#22304a;--chip:#121b2a;--hover:#182335;--shadow:0 10px 30px rgba(0,0,0,.35);--glass:rgba(10,16,26,.72);color-scheme:dark}
+body.light{--bg:#edf1f6;--bg2:#f7f9fc;--panel:#ffffff;--panel2:#f6f8fb;--line:#dde3ec;--line2:#c9d2df;--ink:#142034;--ink2:#34435b;--muted:#64728a;--faint:#94a0b3;--accent:#1667db;--accent2:#0b8f78;--accent-ink:#ffffff;--magma:#e0560f;--track:#d7dfea;--chip:#f1f4f9;--hover:#eef3fa;--shadow:0 6px 22px rgba(25,40,70,.08);--glass:rgba(255,255,255,.82);color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--accent)}
+#app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);grid-template-rows:54px minmax(0,1fr);height:100vh;height:100dvh}
+/* top bar */
+#topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 14px 0 16px;border-bottom:1px solid var(--line);background:var(--bg2);min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand svg{flex:none;border-radius:9px}
+.brand h1{font-size:15.5px;line-height:1.2;margin:0;font-weight:680;letter-spacing:.15px}
+.brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:6px;align-items:center;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-size:12.5px;font-weight:560;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible,.ibtn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.icon{width:30px;padding:0}
+.btn svg.gh{fill:currentColor;stroke:none;width:16px;height:16px}
+a.btn{text-decoration:none;color:inherit}
+.btn svg,.ibtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:36px;min-width:220px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);padding:5px;z-index:50;display:none}
+.menu.open .menu-list{display:block}
+.menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.menu-list button small{display:block;color:var(--muted);font-size:11px}
+.menu-list button:hover{background:var(--hover)}
+/* sidebar */
+#sidebar{overflow-y:auto;overflow-x:hidden;background:var(--bg2);border-right:1px solid var(--line);padding:12px 12px 30px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#sidebar::-webkit-scrollbar{width:8px}#sidebar::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+.side-h{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin:2px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.preset{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;cursor:pointer;font-size:10.5px;line-height:1.15;text-align:center;color:var(--ink2);transition:border-color .12s,background .12s}
+.preset:hover{border-color:var(--line2);background:var(--hover)}
+.preset.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;color:var(--ink)}
+.preset svg{width:38px;height:26px}
+.preset svg .g{stroke:var(--faint);stroke-width:1.2;fill:none}
+.preset svg .s{stroke:var(--accent);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.preset svg .m{fill:var(--magma)}
+.preset svg .ml{stroke:var(--magma);stroke-width:2.6;stroke-linecap:round}
+.preset svg .o{stroke:var(--line2);stroke-width:1.3;fill:none}
+details.sec{border:1px solid var(--line);border-radius:11px;background:var(--panel);margin-bottom:9px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 11px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+.chev{width:14px;height:14px;flex:none;color:var(--muted);transition:transform .15s}
+details.sec[open] .chev{transform:rotate(90deg)}
+.sec-t{flex:1;min-width:0}
+.sec-t b{display:block;font-size:12.8px;font-weight:650}
+.sec-t span{display:block;font-size:10.8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-body{padding:2px 11px 11px}
+.sec.off .sec-body .row,.sec.off .sec-body .srow:not(.keep){opacity:.42}
+.row{padding:3px 0 1px}
+.row-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:1px}
+.row-top label{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:5px;cursor:default}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;border:1px solid var(--line2);color:var(--muted);font-size:9.5px;font-style:normal;font-weight:700;cursor:help}
+.val{display:flex;align-items:center;gap:4px}
+.val input{width:66px;height:22px;border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:0 6px;text-align:right;font:12px var(--mono);color:var(--ink)}
+.val input:focus{border-color:var(--accent);outline:none}
+.unit{font-size:11px;color:var(--muted);min-width:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:17px;background:transparent;margin:0;cursor:pointer;--pct:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) 0 var(--pct),var(--track) var(--pct) 100%)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--accent);margin-top:-5px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+input[type=range]:disabled{opacity:.4;cursor:default}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:12px;color:var(--ink2)}
+.srow select{max-width:200px;height:26px;border:1px solid var(--line);background:var(--chip);border-radius:7px;padding:0 6px;font-size:12px}
+.switch{position:relative;width:32px;height:18px;flex:none;-webkit-appearance:none;appearance:none;background:var(--track);border-radius:18px;cursor:pointer;transition:background .15s;margin:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch:checked{background:var(--accent)}
+.switch:checked::after{transform:translateX(14px)}
+.info{font-size:11.2px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.5}
+.info b{color:var(--ink2);font-weight:600}
+.minibtns{display:flex;gap:6px;margin-top:4px}
+.minibtns .btn{height:26px;font-size:11.5px;padding:0 9px}
+.anim-ctl{display:flex;align-items:center;gap:8px;margin:4px 0 2px}
+.anim-ctl .btn{width:78px}
+.anim-ctl span{font:11.5px var(--mono);color:var(--muted);width:38px;text-align:right}
+.hint{font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+/* stage */
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) 24px;gap:9px;padding:10px 12px 6px;min-height:0;min-width:0}
+#metrics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+#metrics::-webkit-scrollbar{display:none}
+.metric{flex:1 0 auto;min-width:112px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 11px 6px}
+.metric .mk{display:block;font-size:10.3px;letter-spacing:.35px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.metric .mv{display:block;font:600 15px/1.35 var(--mono);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.metric .mv small{font:500 10.5px var(--font);color:var(--muted);margin-left:3px}
+.metric.dim{opacity:.45}
+#dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"A B" "D C";gap:10px;min-height:0}
+.panel[data-pid=A]{grid-area:A}.panel[data-pid=B]{grid-area:B}.panel[data-pid=C]{grid-area:C}.panel[data-pid=D]{grid-area:D}
+#dash.maxed{grid-template-columns:1fr;grid-template-rows:1fr;grid-template-areas:"M"}
+#dash.maxed .panel{display:none}
+#dash.maxed .panel.max{display:flex;grid-area:M}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;box-shadow:var(--shadow)}
+.phead{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px 0 8px;border-bottom:1px solid var(--line)}
+.psel{position:relative;min-width:132px;flex:0 1 auto}
+.psel select{-webkit-appearance:none;appearance:none;height:26px;max-width:100%;border:1px solid transparent;background:transparent;border-radius:7px;padding:0 24px 0 7px;font-size:12.8px;font-weight:620;cursor:pointer;text-overflow:ellipsis}
+.psel select:hover{background:var(--hover);border-color:var(--line)}
+.psel::after{content:"";position:absolute;right:9px;top:10px;width:6px;height:6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);pointer-events:none}
+.psel option{background:var(--panel);color:var(--ink)}
+.ptitle{font-size:12.8px;font-weight:620;padding-left:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psub{font-size:11px;color:var(--muted);font-weight:500;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ptools{display:flex;align-items:center;gap:2px;flex:none}
+.ibtn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:7px;cursor:pointer;color:var(--muted)}
+.ibtn:hover{background:var(--hover);color:var(--ink)}
+.ibtn.on{color:var(--accent);background:var(--hover)}
+.ptools select{height:26px;border:1px solid var(--line);background:var(--chip);border-radius:7px;font-size:11.5px;padding:0 4px;margin-right:4px;max-width:190px}
+.pbody{position:relative;flex:1;min-height:0;overflow:hidden}
+.pbody canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.pbody canvas.over{touch-action:none;cursor:crosshair}
+.three-wrap{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 18%,var(--panel2) 0%,var(--panel) 60%,var(--bg) 140%)}
+.three-wrap canvas{cursor:grab}
+.three-wrap canvas:active{cursor:grabbing}
+.three-note{position:absolute;left:10px;bottom:8px;font-size:10.8px;color:var(--muted);pointer-events:none;background:var(--glass);padding:3px 8px;border-radius:6px}
+.three-legend{position:absolute;right:10px;top:10px;pointer-events:none;background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:6px 9px 5px;font-size:10.8px;color:var(--ink2);text-align:center;width:172px}
+.three-legend canvas{position:static;width:100%;height:10px;border-radius:3px;display:block;margin:4px 0 3px}
+.three-legend .lr{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--muted)}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}
+#status{display:flex;justify-content:space-between;align-items:center;gap:16px;font:11.3px var(--mono);color:var(--muted);padding:0 4px;min-width:0}
+#readout{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#readout b{color:var(--ink2);font-weight:600}
+#perf{white-space:nowrap;flex:none}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,7,14,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal.hidden{display:none}
+.modal-card{width:min(940px,100%);max-height:min(88vh,980px);background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:17px}
+.modal-tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.modal-tabs button{border:0;background:none;padding:8px 11px 9px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.modal-tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.modal-body{overflow-y:auto;padding:16px 22px 24px;font-size:13.3px;line-height:1.65;color:var(--ink2)}
+.modal-body h3{color:var(--ink);font-size:14.5px;margin:18px 0 6px}
+.modal-body h3:first-child{margin-top:4px}
+.modal-body ul,.modal-body ol{padding-left:20px;margin:6px 0}
+.modal-body li{margin:4px 0}
+.modal-body code,.eq{font-family:var(--mono);font-size:12.2px;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink)}
+.eq{display:block;padding:8px 10px;margin:8px 0;white-space:pre-wrap}
+.modal-body .tab{display:none}.modal-body .tab.on{display:block}
+.refs li{margin:6px 0}
+kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--chip);color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:44px;transform:translate(-50%,20px);background:var(--panel2);border:1px solid var(--line2);color:var(--ink);padding:9px 14px;border-radius:10px;box-shadow:var(--shadow);font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;max-width:min(560px,90vw);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* responsive */
+@media (max-width:1280px){:root{--sb:316px}.brand p{max-width:42vw}}
+@media (max-width:1060px){:root{--sb:292px}.metric{min-width:100px}.metric .mv{font-size:14px}}
+@media (max-width:900px){
+ body{overflow:auto}
+ #app{display:flex;flex-direction:column;height:auto;min-height:100vh}
+ #topbar{height:54px;flex:none;position:sticky;top:0;z-index:40}
+ .brand p{display:none}
+ #stage{order:1;height:auto;grid-template-rows:auto auto 24px}
+ #dash{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:none;grid-auto-rows:minmax(340px,92vw)}
+ .panel[data-pid]{grid-area:auto}
+ #sidebar{order:2;border-right:0;border-top:1px solid var(--line);overflow:visible}
+ .presets{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:520px){.actions .btn .lbl{display:none}.actions .btn{padding:0 8px}.ptools select{display:none}.psub{display:none}}
+</style>
+</head>
+<body class="dark">
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".22" stop-color="#ffd84a"/><stop offset=".44" stop-color="#57e389"/><stop offset=".64" stop-color="#3ec6ff"/><stop offset=".84" stop-color="#7b6bff"/><stop offset="1" stop-color="#ff5ad1"/></linearGradient></defs>
+        <rect width="34" height="34" rx="9" fill="#0e1726"/>
+        <g fill="none" stroke="url(#lg)" stroke-width="1.9">
+          <ellipse cx="11.5" cy="17" rx="3" ry="6.5"/><ellipse cx="11.5" cy="17" rx="6" ry="10"/>
+          <ellipse cx="22.5" cy="17" rx="3" ry="6.5"/><ellipse cx="22.5" cy="17" rx="6" ry="10"/>
+        </g>
+        <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#ff7a45"/>
+      </svg>
+      <div><h1>Dike InSAR Lab</h1><p>Surface deformation and synthetic interferograms from magmatic intrusions · Okada (1985) · Mogi (1958)</p></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnGuide" title="How to use this lab, the physics and references (?)"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span class="lbl">Guide</span></button>
+      <button class="btn" id="btnShare" title="Copy a link that reproduces this scenario"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span class="lbl">Share</span></button>
+      <div class="menu" id="exportMenu">
+        <button class="btn" id="btnExport" title="Download images or model data"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span class="lbl">Export</span></button>
+        <div class="menu-list">
+          <button data-export="dashboard">Dashboard image<small>All four panels as one PNG</small></button>
+          <button data-export="csv">Model grid (CSV)<small>East, north, up and LOS on the map grid</small></button>
+          <button data-export="json">Parameters (JSON)<small>Every setting of this scenario</small></button>
+        </div>
+      </div>
+      <a class="btn icon" id="btnGitHub" href="https://github.com/mohammadnia11/dike-insar-lab" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button class="btn icon" id="btnTheme" title="Switch light / dark theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+    </div>
+  </header>
+
+  <aside id="sidebar" aria-label="Model controls"></aside>
+
+  <main id="stage">
+    <div id="metrics" aria-live="polite"></div>
+    <div id="dash">
+      <section class="panel" data-pid="A"><div class="phead"><div class="psel"><select class="view" aria-label="View for panel A"></select></div><div class="ptools"></div></div><div class="pbody"></div></section>
+      <section class="panel" data-pid="B"><div class="phead"><div class="psel"><select class="view" aria-label="View for panel B"></select></div><div class="ptools"></div></div><div class="pbody"></div></section>
+      <section class="panel" data-pid="C"><div class="phead"><div class="psel"><select class="view" aria-label="View for panel C"></select></div><div class="ptools"></div></div><div class="pbody"></div></section>
+      <section class="panel" data-pid="D"><div class="phead"><div class="ptitle">Profile and cross-section<span class="psub" id="profSub">auto · across strike</span></div><div class="ptools"></div></div><div class="pbody"></div></section>
+    </div>
+    <footer id="status"><span id="readout">Hover over a map to read displacements · drag on a map to draw a profile · Shift-click to move the source</span><span id="perf"></span></footer>
+  </main>
+</div>
+
+<div class="modal hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="guideTitle">Dike InSAR Lab · Guide</h2><button class="ibtn" id="guideClose" aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="modal-tabs">
+      <button data-tab="start" class="on">Quick start</button>
+      <button data-tab="read">Reading a dike in InSAR</button>
+      <button data-tab="exp">Guided experiments</button>
+      <button data-tab="model">Model and conventions</button>
+      <button data-tab="limits">Limitations</button>
+      <button data-tab="refs">References</button>
+      <button data-tab="about">About</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab on" data-tab="start">
+        <h3>What this lab does</h3>
+        <p>The lab computes the surface displacement produced by a magma-filled crack (a dike, an inclined sheet or a sill) and, optionally, a pressurised reservoir, in an elastic half-space. It projects the displacement onto the line of sight of a radar satellite and shows the synthetic interferograms that Sentinel-1, NISAR, ALOS-2 or an X-band satellite would record. Everything runs in your browser; nothing is sent anywhere.</p>
+        <h3>Controls</h3>
+        <ul>
+          <li><b>Scenarios</b> (top of the left panel) load ready-made intrusions. Every slider then edits the model live; the number box next to each slider accepts exact values, and double-clicking a slider's name restores its default.</li>
+          <li><b>Panels.</b> Each of the three upper panels has a menu in its header: switch it to the 3D block model, either interferogram, the unwrapped line-of-sight maps or the east, north, vertical and horizontal displacement. The <svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> button enlarges a panel; <kbd>Esc</kbd> returns.</li>
+          <li><b>Maps.</b> Hover to read all displacement components at a point. <b>Drag</b> on any map to draw your own profile line; <b>double-click</b> to return to the automatic profile across the dike. <b>Shift-click</b> moves the dike (or the reservoir, if the dike is off) to that point.</li>
+          <li><b>3D block.</b> Drag to rotate, right-drag (or two fingers) to pan, scroll to zoom. The surface relief shows vertical displacement with the exaggeration set under <i>Display</i>; the dike and reservoir sit at their true depth. The menu in the panel header chooses which map is draped on the surface.</li>
+          <li><b>Profile and cross-section.</b> The lower-left panel plots displacement along the profile and, below it, the intrusion in cross-section at true scale. Click the legend to hide or show a curve.</li>
+          <li><b>Propagation.</b> Press <i>Play</i> to grow the dike laterally, upward or in opening, or drag the time bar to step through the sequence.</li>
+          <li><b>Share</b> copies a link that restores the exact scenario; <b>Export</b> saves the dashboard image, the model grid (CSV) or the parameters (JSON).</li>
+        </ul>
+        <h3>Keyboard</h3>
+        <p><kbd>Space</kbd> play / pause the propagation · <kbd>Esc</kbd> close this guide or restore an enlarged panel · <kbd>?</kbd> open this guide</p>
+      </div>
+      <div class="tab" data-tab="read">
+        <h3>The signature of an opening dike</h3>
+        <ul>
+          <li><b>Horizontal opening.</b> The two walls of the dike push the crust apart, so the ground moves away from the dike on both sides. The motion perpendicular to the dike is antisymmetric and largest a few kilometres from it.</li>
+          <li><b>Two uplift lobes and a central trough.</b> The flanks rise while the ground directly above the upper edge subsides. The trough is the clearest fingerprint of a dike; when the upper edge is shallow it narrows and, in nature, often becomes a graben bounded by normal faults.</li>
+          <li><b>Depth to the top.</b> The deeper the upper edge, the farther apart the two uplift peaks and the broader and shallower the trough. For a vertical dike 5 km tall the peaks are about 4.8 km apart when the top is at 1 km and about 12 km apart when it is at 4 km (Okada model, Poisson's ratio 0.25). This is wider than the common "twice the depth" rule of thumb, because the spacing also depends on the dike's height, so estimate depth by inversion rather than by eye.</li>
+          <li><b>Dip.</b> A dipping dike produces asymmetric uplift, larger above the hanging wall (the side the dike dips toward).</li>
+          <li><b>Ascending versus descending.</b> For a north–south dike, the eastward and westward motions project with opposite signs into the two look directions, so the two interferograms are close to mirror images. Their difference isolates the east component; their sum isolates the vertical.</li>
+          <li><b>The polar-orbit blind spot.</b> Radar satellites in near-polar orbits are almost insensitive to north–south motion. An east–west dike therefore shows little of its horizontal opening in the line of sight, and its interferograms are dominated by the vertical component.</li>
+          <li><b>Dike, sill or reservoir?</b> A sill or a point source gives concentric fringes without a central trough. For a sill the uplift volume at the surface equals the intrusion volume; a dike shows only part of its volume as uplift, so uplift volume alone underestimates dike volume.</li>
+          <li><b>Near-field decorrelation.</b> Close to a shallow dike the fringes become denser than the radar can resolve. An interferogram cannot record more than half a fringe of phase change between neighbouring pixels, so these zones lose coherence; switch on <i>Noise and coherence → Gradient decorrelation</i> to see where.</li>
+        </ul>
+      </div>
+      <div class="tab" data-tab="exp">
+        <h3>Six short experiments</h3>
+        <ol>
+          <li><b>Depth.</b> Load <i>Vertical dike</i> and move <i>Depth to top</i> from 0.25 km to 4 km. Watch the uplift peaks separate in the profile and the trough fade. The <i>Lobe spacing</i> card reports the peak-to-peak distance.</li>
+          <li><b>Ascending versus descending.</b> Compare the two interferograms of the vertical dike: the dense fringes switch sides. Then set <i>Strike</i> to 90° and see the horizontal signal vanish from both.</li>
+          <li><b>Dip.</b> Load <i>Dipping dike</i> and move <i>Dip</i> between 50° and 90°. The uplift grows on the hanging-wall side and the cross-section shows why.</li>
+          <li><b>Wavelength.</b> Under <i>Satellite</i>, switch from Sentinel-1 (C-band) to NISAR L-band. The line-of-sight maps do not change, but each fringe now represents about 12 cm instead of 2.8 cm, so the dense near field becomes readable.</li>
+          <li><b>Feeding reservoir.</b> Load <i>Dike + draining reservoir</i>. The reservoir deflation is linked to the dike volume; change the volume ratio, or switch the link off and set ΔV yourself. The two sources add linearly; no magma flow or pressure balance is modelled.</li>
+          <li><b>Propagation and noise.</b> Press <i>Play</i> with <i>Lateral</i> mode and watch where fringes end: the tip. Then add 1 cm of atmospheric noise and switch on gradient decorrelation to see how much of the signal a real interferogram would retain.</li>
+        </ol>
+      </div>
+      <div class="tab" data-tab="model">
+        <h3>Sources</h3>
+        <p><b>Dike, inclined sheet or sill:</b> the closed-form surface displacement of a rectangular tensile dislocation with uniform opening in a homogeneous, isotropic, elastic half-space (Okada, 1985). The medium enters only through Poisson's ratio ν, via μ/(λ+μ) = 1 − 2ν.</p>
+        <p><b>Reservoir:</b> a Mogi point source,</p>
+        <span class="eq">u = (1 − ν) ΔV / π · (x, y, d) / R³,   R² = x² + y² + d²</span>
+        <p>with ΔV the volume change of the source and d its depth. The two sources add linearly. When the reservoir is linked to the dike, ΔV = −V<sub>dike</sub> / r, where V<sub>dike</sub> = length × height × opening and r is the volume ratio (r &gt; 1 when magma compressibility is accounted for).</p>
+        <h3>Geometry</h3>
+        <ul>
+          <li>East and north in km, depth positive downward, a flat free surface at depth 0.</li>
+          <li>Strike is measured clockwise from north; the dike dips to the right of the strike direction (dip 90° = vertical, 0° = horizontal sill).</li>
+          <li>The <i>centre</i> is the horizontal centroid of the dike plane; <i>height</i> is its extent down the dip, so the lower edge lies at depth top + height · sin(dip).</li>
+        </ul>
+        <h3>Radar geometry</h3>
+        <p>The ground-to-satellite unit vector is built from the flight direction (heading, clockwise from north), the look side and the incidence angle θ. With a<sub>s</sub> = heading ± 90° + 180° (+ for right-looking, − for left-looking):</p>
+        <span class="eq">LOS = E sinθ sin a<sub>s</sub> + N sinθ cos a<sub>s</sub> + U cosθ</span>
+        <p>Positive LOS is motion toward the satellite (range decrease). The wrapped interferogram shows LOS modulo the fringe interval, λ/2 by default, so one full colour cycle corresponds to λ/2 of line-of-sight motion. Processing packages differ in their phase sign convention; here the colour advances as the ground moves toward the satellite.</p>
+        <h3>Noise and coherence</h3>
+        <ul>
+          <li><b>Atmospheric noise:</b> a random phase screen with a power-law spectrum (exponent −8/3, outer scale 60 km), scaled to the chosen RMS in cm. Ascending and descending use independent screens, as their acquisitions are independent. <i>New noise</i> draws another realisation.</li>
+          <li><b>Gradient decorrelation:</b> where the line-of-sight gradient exceeds about half a fringe per radar pixel (Massonnet and Feigl, 1998), the phase is replaced by random values, mimicking the incoherent near field of shallow dikes. The pixel size is the ground resolution after multilooking.</li>
+          <li>Where fringes become denser than the screen can display, colours are blended toward the colour-map mean to avoid moiré; this is a display effect only.</li>
+        </ul>
+        <h3>Numerics</h3>
+        <p>Displacements are computed on a grid of up to 400 × 400 points (a coarser grid while sliders move) and interpolated to screen resolution before wrapping, so fringes stay sharp. Profiles and the hover read-out are computed exactly at each point. The Okada routine uses the cancellation-free forms of R + η, R + ξ and R + d̃; it was cross-checked against a Python implementation and passes the volume balance of a horizontal sill, whose surface uplift volume equals its opening volume.</p>
+      </div>
+      <div class="tab" data-tab="limits">
+        <h3>What the model leaves out</h3>
+        <ul>
+          <li>Topography: the free surface is flat. Steep volcano flanks change both the deformation and the radar geometry.</li>
+          <li>Layered, heterogeneous or inelastic crust: the half-space is homogeneous and purely elastic, with no viscoelastic relaxation.</li>
+          <li>Opening varies along real dikes and tapers toward their edges; here it is uniform, which exaggerates near-edge gradients.</li>
+          <li>Dike-induced normal faulting and graben collapse, which add their own signal and often break coherence.</li>
+          <li>Reservoirs are points, not finite bodies; there is no magma flow, pressure evolution or mass balance beyond the optional volume link.</li>
+          <li>The propagation sequence is kinematic: it rescales the final geometry and is not a fluid-dynamic simulation of dike growth.</li>
+          <li>Synthetic interferograms omit orbital ramps, DEM errors, ionospheric effects, unwrapping and the temporal sampling of real acquisitions.</li>
+        </ul>
+        <p>Use the lab to build intuition and to design or check inversions, not to forecast a specific eruption.</p>
+      </div>
+      <div class="tab" data-tab="refs">
+        <h3>Methods</h3>
+        <ul class="refs">
+          <li>Okada, Y. (1985). Surface deformation due to shear and tensile faults in a half-space. <i>Bulletin of the Seismological Society of America</i>, 75(4), 1135–1154. <a href="https://doi.org/10.1785/BSSA0750041135" target="_blank" rel="noopener">doi:10.1785/BSSA0750041135</a></li>
+          <li>Mogi, K. (1958). Relations between the eruptions of various volcanoes and the deformations of the ground surfaces around them. <i>Bulletin of the Earthquake Research Institute</i>, 36, 99–134.</li>
+          <li>Massonnet, D. &amp; Feigl, K. L. (1998). Radar interferometry and its application to changes in the Earth's surface. <i>Reviews of Geophysics</i>, 36(4), 441–500. <a href="https://doi.org/10.1029/97RG03139" target="_blank" rel="noopener">doi:10.1029/97RG03139</a></li>
+          <li>Bagnardi, M. &amp; Hooper, A. (2018). Inversion of surface deformation data for rapid estimates of source parameters and uncertainties: a Bayesian approach. <i>Geochemistry, Geophysics, Geosystems</i>, 19, 2194–2211. <a href="https://doi.org/10.1029/2018GC007585" target="_blank" rel="noopener">doi:10.1029/2018GC007585</a></li>
+        </ul>
+        <h3>Dikes at the surface</h3>
+        <ul class="refs">
+          <li>Pollard, D. D., Delaney, P. T., Duffield, W. A., Endo, E. T. &amp; Okamura, A. T. (1983). Surface deformation in volcanic rift zones. <i>Tectonophysics</i>, 94, 541–584. <a href="https://doi.org/10.1016/0040-1951(83)90034-3" target="_blank" rel="noopener">doi:10.1016/0040-1951(83)90034-3</a></li>
+          <li>Rivalta, E., Taisne, B., Bunger, A. P. &amp; Katz, R. F. (2015). A review of mechanical models of dike propagation: schools of thought, results and future directions. <i>Tectonophysics</i>, 638, 1–42. <a href="https://doi.org/10.1016/j.tecto.2014.10.003" target="_blank" rel="noopener">doi:10.1016/j.tecto.2014.10.003</a></li>
+          <li>Rivalta, E. et al. (2019). Stress inversions to forecast magma pathways and eruptive vent location. <i>Science Advances</i>, 5, eaau9784. <a href="https://doi.org/10.1126/sciadv.aau9784" target="_blank" rel="noopener">doi:10.1126/sciadv.aau9784</a></li>
+        </ul>
+        <h3>Observed dike intrusions</h3>
+        <ul class="refs">
+          <li>Wright, T. J. et al. (2006). Magma-maintained rift segmentation at continental rupture in the 2005 Afar dyking episode. <i>Nature</i>, 442, 291–294. <a href="https://doi.org/10.1038/nature04978" target="_blank" rel="noopener">doi:10.1038/nature04978</a></li>
+          <li>Sigmundsson, F. et al. (2015). Segmented lateral dyke growth in a rifting event at Bárðarbunga volcanic system, Iceland. <i>Nature</i>, 517, 191–195. <a href="https://doi.org/10.1038/nature14111" target="_blank" rel="noopener">doi:10.1038/nature14111</a></li>
+          <li>Sigmundsson, F. et al. (2024). Fracturing and tectonic stress drive ultrarapid magma flow into dikes. <i>Science</i>, 383, 1228–1235. <a href="https://doi.org/10.1126/science.adn2838" target="_blank" rel="noopener">doi:10.1126/science.adn2838</a></li>
+        </ul>
+      </div>
+      <div class="tab" data-tab="about">
+        <h3>About</h3>
+        <p>Dike InSAR Lab is an interactive teaching and exploration tool for volcano geodesy. Created by <b>Mohammadhossein Mohammadnia</b> (<a href="https://orcid.org/0009-0000-2193-2980" target="_blank" rel="noopener">ORCID 0009-0000-2193-2980</a>).</p>
+        <p>Source code, documentation and issue tracker: <a href="https://github.com/mohammadnia11/dike-insar-lab" target="_blank" rel="noopener">github.com/mohammadnia11/dike-insar-lab</a> (MIT licence). If you use the lab in teaching or research, please cite it as described there.</p>
+        <p>The page is a single self-contained file that works offline. 3D rendering uses <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence). Colour maps: the classic rainbow and <i>twilight</i> from Matplotlib, <i>phase</i> and <i>balance</i> from cmocean (MIT licence, Thyng et al., 2016).</p>
+        <p>Radar wavelengths: Sentinel-1 5.55 cm (C-band), NISAR 24 cm (L-band) and 9.4 cm (S-band), ALOS-2 PALSAR-2 23.8 cm (L-band, 1257.5 MHz), TerraSAR-X 3.1 cm (X-band). Default headings and incidence are typical of Sentinel-1 at mid latitudes; adjust them to match your own data.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<!--SCRIPTS-->
+</body>
+</html>
