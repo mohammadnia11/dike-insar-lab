@@ -66,7 +66,7 @@ No installation, no server, no data upload: the whole lab is **one HTML file**.
 - 🌫️ **Make it look like real data.** Add a power-law atmospheric phase screen and the gradient decorrelation that blanks the near field of shallow dikes.
 - 🔢 **Get numbers, not just pictures.** Live cards for intrusion volume, reservoir volume change, peak uplift and subsidence, peak horizontal motion, fringe counts, uplift-lobe spacing and lower-edge depth, plus a hover read-out of every component at any point.
 - 🔗 **Share and export.** A link that reopens the exact scenario, PNG images of the dashboard or any single panel, the model grid as CSV and every parameter as JSON.
-- 🌓 **Comfortable to use.** Dark and light themes, enlarge-any-panel, keyboard shortcuts, a responsive layout for tablets and phones, and a built-in guide with experiments, equations and references.
+- 🌓 **Comfortable to use.** Light and dark themes, enlarge-any-panel, keyboard shortcuts, a responsive layout for tablets and phones, and a built-in guide with experiments, equations and references.
 
 ---
 
@@ -115,12 +115,12 @@ Everything fits on one screen: the controls sit on the left, the views on the ri
 
 | Area | What it does |
 | --- | --- |
-| **Scenarios** | Eight ready-made intrusions: vertical, shallow, deep, dipping and east–west dikes, a sill, an inflating reservoir, and a dike fed by a draining reservoir. |
+| **Scenarios** | Eight ready-made intrusions: vertical, shallow, deep and dipping dikes, a vertical dike striking east–west, a sill, an inflating reservoir, and a dike fed by a draining reservoir. |
 | **Dike** | Length, down-dip height, depth to the top, strike, dip, opening and position. The info box gives the lower-edge depth, volume and top-edge position. |
 | **Reservoir** | Position, depth and volume change of a Mogi point source, optionally linked to the dike volume through a volume ratio. |
 | **Propagation** | Play, pause or scrub kinematic dike growth in five modes. |
 | **Satellite** | Mission (wavelength), fringe interval, look side, and the heading and incidence of each pass. |
-| **Display** | Interferogram and displacement colour maps, shared colour scale, contours, relief shading, map size, 3D exaggeration and surface opacity. |
+| **Display** | Interferogram and displacement colour maps, shared colour scale, contours, relief shading, map size, 3D exaggeration (the automatic value keeps the relief clear of the intrusion) and surface opacity. |
 | **Noise and coherence** | Atmospheric noise level, new noise realisations, and gradient decorrelation for a chosen radar pixel size. |
 | **Metric cards** | Volume, peak uplift and subsidence, peak horizontal motion, fringe counts, uplift-lobe spacing and lower-edge depth, updated live. |
 | **Three view panels** | Each can show the 3D block model, either interferogram, the unwrapped line-of-sight maps, or the east, north, vertical and horizontal displacement. |
@@ -142,18 +142,18 @@ Everything fits on one screen: the controls sit on the left, the views on the ri
 <table>
   <tr>
     <td width="50%"><img src="docs/images/3d-block.png" alt="Enlarged 3D block model with a dike and a deflating reservoir beneath an interferogram draped on the deformed surface"></td>
-    <td width="50%"><img src="docs/images/light-theme.png" alt="Light theme with the twilight colour map, showing a dike dipping at 60 degrees"></td>
+    <td width="50%"><img src="docs/images/dark-theme.png" alt="Dark theme with the twilight colour map, showing a dike dipping at 60 degrees"></td>
   </tr>
   <tr>
     <td><b>3D block model.</b> A dike and a deflating reservoir at true depth beneath the deformed surface, with the ascending interferogram draped on it.</td>
-    <td><b>Light theme, dipping dike.</b> A dike dipping 60° to the east: asymmetric fringes, and the cross-section shows why.</td>
+    <td><b>Dark theme, dipping dike.</b> A dike dipping 60° to the east: asymmetric fringes, and the cross-section shows why.</td>
   </tr>
   <tr>
     <td><img src="docs/images/real-data-look.png" alt="Shallow dike with atmospheric noise and gradient decorrelation"></td>
     <td><img src="docs/images/displacement-maps.png" alt="Vertical displacement with contours and horizontal displacement with arrows for a dike fed by a reservoir"></td>
   </tr>
   <tr>
-    <td><b>Real-data look.</b> A shallow dike with 0.8 cm of atmospheric noise and gradient decorrelation in the near field.</td>
+    <td><b>Real-data look.</b> A shallow dike with 1 cm of atmospheric noise and gradient decorrelation in the near field.</td>
     <td><b>Displacement maps.</b> Vertical displacement with contours, and horizontal displacement with arrows, for a dike fed by a draining reservoir.</td>
   </tr>
 </table>
@@ -169,7 +169,7 @@ Everything fits on one screen: the controls sit on the left, the views on the ri
 - **Depth to the top.** The deeper the upper edge, the farther apart the uplift peaks and the broader and shallower the trough. For a vertical dike 5 km tall, the peaks are about 4.8 km apart when the top is at 1 km and about 12 km apart when it is at 4 km. That is wider than the common "twice the depth" rule of thumb, because the spacing also depends on the dike's height, so estimate depth by inversion rather than by eye.
 - **Dip.** A dipping dike lifts its hanging wall (the side it dips toward) much more than its footwall.
 - **Ascending versus descending.** For a north–south dike, eastward and westward motion project with opposite signs into the two look directions, so the two interferograms are close to mirror images. Their difference isolates the east component; their sum isolates the vertical.
-- **The polar-orbit blind spot.** Radar satellites in near-polar orbits barely see north–south motion. An east–west dike hides most of its horizontal opening, and its interferograms are dominated by the vertical component.
+- **The polar-orbit blind spot.** Radar satellites in near-polar orbits barely see north–south motion. A vertical dike striking east–west (scenario *Vertical E–W dike*) hides most of its horizontal opening, and its interferograms are dominated by the vertical component.
 - **Dike, sill or reservoir?** A sill or a point source gives concentric fringes without a central trough. For a sill, the uplift volume at the surface equals the intrusion volume; a dike shows only part of its volume as uplift.
 - **Near-field decorrelation.** An interferogram cannot record more than about half a fringe of phase change between neighbouring pixels, so the dense fringes next to a shallow dike lose coherence.
 
@@ -268,7 +268,7 @@ https://mohammadnia11.github.io/dike-insar-lab/#top=0.5&dip=70&open=2&mission=ni
 | `aps`, `decor`, `pix` | Atmospheric noise RMS, gradient decorrelation on/off, radar pixel size | cm, `1`/`0`, m |
 | `cmapW`, `cmapU` | `classic`, `twilight`, `phase`, `mono`; `rdbu`, `balance` | — |
 | `viewA`, `viewB`, `viewC`, `drape` | Panel contents: `3d`, `ifgA`, `ifgD`, `losA`, `losD`, `U`, `E`, `N`, `H` | — |
-| `theme` | `dark` or `light` | — |
+| `theme` | Colour theme | `light` (default) or `dark` |
 
 ---
 
@@ -357,7 +357,7 @@ If you use Dike InSAR Lab in teaching, outreach or research, please cite it. Git
   author  = {Mohammadnia, Mohammadhossein},
   title   = {Dike InSAR Lab: an interactive forward model of dike-induced surface deformation and synthetic interferograms},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.1.0},
   url     = {https://github.com/mohammadnia11/dike-insar-lab},
   license = {MIT}
 }

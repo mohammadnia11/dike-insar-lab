@@ -16,5 +16,5 @@
     <ellipse cx="22.5" cy="17" rx="3" ry="6.5"/>
     <ellipse cx="22.5" cy="17" rx="6" ry="10"/>
   </g>
-  <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#ff7a45"/>
+  <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#eef2f8"/>
 </svg>

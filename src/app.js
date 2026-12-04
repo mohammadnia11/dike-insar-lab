@@ -121,7 +121,7 @@ const DEFAULTS = {
   exag: 15000, opacity: 1, block: true, drape: 'ifgA',
   aps: 0, seed: 7, decor: false, pix: 40,
   animMode: 'lat1', animDur: 6, loop: true,
-  theme: 'dark', viewA: '3d', viewB: 'ifgA', viewC: 'ifgD'
+  theme: 'light', viewA: '3d', viewB: 'ifgA', viewC: 'ifgD'
 };
 const P = Object.assign({}, DEFAULTS);
 const KIND = {};
@@ -159,17 +159,27 @@ const PRESETS = [
   { id: 'shallow', label: 'Shallow dike', set: { L: 12, W: 4, top: 0.25, open: 1.5 } },
   { id: 'deep', label: 'Deep dike', set: { L: 14, W: 6, top: 4, open: 2, H: 25 } },
   { id: 'dipping', label: 'Dipping dike', set: { dip: 60, W: 6 } },
-  { id: 'ew', label: 'E–W dike', set: { strike: 90 } },
+  { id: 'ew', label: 'Vertical E–W dike', set: { strike: 90 } },
   { id: 'sill', label: 'Sill', set: { dip: 0, top: 3, W: 6, L: 6, open: 0.6 } },
   { id: 'mogi', label: 'Inflating reservoir', set: { dikeOn: false, mogiOn: true, mx: 0, my: 0, md: 4, dV: 12 } },
-  { id: 'feeder', label: 'Dike + reservoir', set: { mogiOn: true, L: 16, W: 5, top: 0.8, strike: 35, open: 1.5, xc: 3, yc: 3, mx: -4.5, my: -3.5, md: 4.5, link: true, ratio: 3, H: 22 } }
+  { id: 'feeder', label: 'Dike + reservoir', set: { mogiOn: true, L: 16, W: 5, top: 1, strike: 35, open: 1.5, xc: 3, yc: 3, mx: -6.5, my: -5.5, md: 6, link: true, ratio: 3, H: 22 } }
 ];
+const PRESET_TIPS = {
+  vertical: 'Vertical dike striking north\u2013south, top at 1 km: the reference case.',
+  shallow: 'Vertical dike with its top at 250 m: a narrow trough and very dense near-field fringes.',
+  deep: 'Vertical dike with its top at 4 km: a broad, smooth signal with widely spaced uplift lobes.',
+  dipping: 'Dike dipping 60\u00b0 to the east: uplift concentrated above the hanging wall.',
+  ew: 'Vertical dike striking east\u2013west (strike 90\u00b0, dip 90\u00b0). It is still a vertical sheet, not a sill: its opening pushes the ground north and south, which near-polar radar orbits barely see.',
+  sill: 'Horizontal sill at 3 km: concentric fringes and no central trough.',
+  mogi: 'Inflating point source (Mogi) at 4 km depth.',
+  feeder: '16 km dike fed by a reservoir that deflates by one third of the dike volume.'
+};
 const ICONS = {
   vertical: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c4.5 0 6.5-3.6 10-3.6 2.6 0 3.4 3.4 6 3.4s3.4-3.4 6-3.4c3.5 0 5.5 3.6 10 3.6"/><rect class="m" x="17.8" y="10.5" width="2.4" height="13" rx="1"/>',
   shallow: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c5 0 8-3.8 12-3.8 2.2 0 2.8 4.4 4 4.4s1.8-4.4 4-4.4c4 0 7 3.8 12 3.8"/><rect class="m" x="17.8" y="9" width="2.4" height="9" rx="1"/>',
   deep: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c4 0 7-2.4 10.5-2.4 2.5 0 3.6 1.4 5.5 1.4s3-1.4 5.5-1.4C28 4.6 31 7 35 7"/><rect class="m" x="17.8" y="15" width="2.4" height="9.5" rx="1"/>',
   dipping: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c4.5 0 6.5-2.2 9.5-2.2 2.4 0 3 2.6 5.4 2.6 2.8 0 4-4.6 7.6-4.6C30 2.8 32 7 35 7"/><line class="ml" x1="15.5" y1="11" x2="22.5" y2="23.5"/>',
-  ew: '<rect class="o" x="9" y="2.5" width="20" height="21" rx="2"/><rect class="m" x="12" y="12" width="14" height="2.4" rx="1"/><path class="s" d="M5.5 19V6.5M3.4 9l2.1-2.6L7.6 9"/>',
+  ew: '<path class="o" d="M3 12.5h21l11-8.5H14z"/><path class="mf" d="M8.5 8.2h21v12.6h-21z"/><path class="g" d="M3 12.5h21l11-8.5"/><path class="s" d="M5 7.4 7.4 4.4M7.4 4.4l.2 2.4M7.4 4.4l-2.3.6"/>',
   sill: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c6 0 9-3.4 16-3.4S29 7 35 7"/><rect class="m" x="9" y="16" width="20" height="2.4" rx="1"/>',
   mogi: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c6 0 9-3.6 16-3.6S29 7 35 7"/><circle class="m" cx="19" cy="17.5" r="4.3"/>',
   feeder: '<path class="g" d="M2 8h34"/><path class="s" d="M3 6.4c4 0 6 2.6 9 2.6s5-3.2 9-3.2c2 0 2.6 1.6 4 1.6s2-3.4 4-3.4c2.6 0 4 2.4 6 2.4"/><circle class="m" cx="11" cy="19" r="3.6"/><rect class="m" x="25" y="10.5" width="2.4" height="12" rx="1"/><path class="g" d="M14.4 18 24.6 14" stroke-dasharray="1.6 1.6"/>'
@@ -207,7 +217,9 @@ function readTheme() {
     nan: dark ? [44, 52, 66] : [208, 214, 223],
     pill: dark ? 'rgba(7,11,18,0.62)' : 'rgba(255,255,255,0.82)', pillInk: dark ? '#e9eef7' : '#152033',
     cU: dark ? '#ff6b6b' : '#d33a3a', cH: dark ? '#5fb6ff' : '#1f6fd1', cA: dark ? '#c69cff' : '#7b3fb8', cD: dark ? '#ffb454' : '#d9771a',
-    crust: dark ? ['#1a2333', '#0e1520'] : ['#eef1f5', '#dde3ea']
+    crust: dark ? ['#1a2333', '#0e1520'] : ['#eef1f5', '#dde3ea'],
+    dike: dark ? '#d6dce6' : '#2c313a', dikeOpen: dark ? '#7f8898' : '#9aa3b2', dikeRGB: dark ? '214,220,230' : '44,49,58',
+    dikeHalo: dark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.9)'
   };
 }
 function setTheme(t) {
@@ -290,7 +302,7 @@ function buildSidebar() {
   const pg = el('div', 'presets');
   for (const pr of PRESETS) {
     const b = el('button', 'preset', `<svg viewBox="0 0 38 26" aria-hidden="true">${ICONS[pr.id]}</svg><span>${pr.label}</span>`);
-    b.type = 'button'; b.dataset.preset = pr.id; b.title = 'Load the ' + pr.label.toLowerCase() + ' scenario';
+    b.type = 'button'; b.dataset.preset = pr.id; b.title = PRESET_TIPS[pr.id] || pr.label;
     b.addEventListener('click', () => applyPreset(pr.id));
     pg.append(b);
   }
@@ -452,11 +464,27 @@ function autoExtent(p) {
   if (p.mogiOn) r = Math.max(r, Math.hypot(p.mx, p.my) + 3 * p.md);
   return clamp(Math.ceil(r), 6, 60);
 }
+function exagLimit(p) {
+  // Largest exaggeration for which the exaggerated subsidence above every part of the
+  // intrusion stays above 70 % of that part's depth (60 % for the point source).
+  const src = buildSources(p), o = new Float64Array(3); let lim = Infinity;
+  if (p.dikeOn) {
+    const g = Phys.makeDike(p), sd = Math.sin(g.dip * D2R);
+    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 5; j++) {
+      const a = i / 10, b = j / 5;
+      const E = g.x0E + a * g.L * g.sx + b * g.hw * g.nx, N = g.x0N + a * g.L * g.sy + b * g.hw * g.ny, dep = g.bottom - b * g.W * sd;
+      Phys.displacement(E, N, src, o);
+      if (-o[2] > 1e-6) lim = Math.min(lim, 0.7 * Math.max(dep, 0.3) * 1000 / -o[2]);
+    }
+  }
+  if (p.mogiOn) { Phys.displacement(p.mx, p.my, src, o); if (-o[2] > 1e-6) lim = Math.min(lim, 0.6 * p.md * 1000 / -o[2]); }
+  return lim;
+}
 function autoExag() {
   const m = Math.max(Math.abs(G.stats.uMax), Math.abs(G.stats.uMin), 1e-6);
-  const v = 0.18 * G.H * 1000 / m;
+  const v = Math.min(0.18 * G.H * 1000 / m, exagLimit(G.p));
   const p = Math.pow(10, Math.floor(Math.log10(v)));
-  return clamp(Math.round(v / p * 2) / 2 * p, PD.exag.min, PD.exag.max);
+  return clamp(Math.floor(v / p * 2) / 2 * p, PD.exag.min, PD.exag.max);
 }
 function applyPreset(id) {
   const pr = PRESETS.find(p => p.id === id); if (!pr) return;
@@ -759,7 +787,7 @@ function drawSources(ctx, p, toXY, k) {
     ctx.beginPath(); ctx.moveTo(c[2][0], c[2][1]); ctx.lineTo(c[3][0], c[3][1]);
     strokeHalo(ctx, 2.6 * k, '#ffffff', 'rgba(0,0,0,0.6)');
     ctx.beginPath(); ctx.moveTo(c[2][0], c[2][1]); ctx.lineTo(c[3][0], c[3][1]);
-    ctx.lineWidth = 1.2 * k; ctx.strokeStyle = p.open < 0 ? '#4f8dff' : '#ff6a3d'; ctx.stroke();
+    ctx.lineWidth = 1.3 * k; ctx.strokeStyle = p.open < 0 ? '#9aa3b2' : '#1c2028'; ctx.stroke();
   }
   ctx.restore();
   if (p.mogiOn) drawMogiMark(ctx, p, toXY, k);
@@ -1069,8 +1097,8 @@ function drawTip(ctx, toXY) {
   const p = G.p, g = Phys.makeDike(p), c = Phys.dikeCorners(g);
   const end = P.animMode === 'lat1' ? [(c[1][0] + c[2][0]) / 2, (c[1][1] + c[2][1]) / 2] : [(c[0][0] + c[3][0]) / 2, (c[0][1] + c[3][1]) / 2];
   const q = toXY(end[0], end[1]);
-  ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(255,106,61,0.25)'; ctx.fill();
-  ctx.beginPath(); ctx.arc(q[0], q[1], 3.6, 0, 2 * Math.PI); ctx.fillStyle = '#ff6a3d'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(q[0], q[1], 3.6, 0, 2 * Math.PI); ctx.fillStyle = '#1c2028'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
 }
 
 /* =========================================================================
@@ -1185,18 +1213,19 @@ class ProfilePanel {
     const sec = D.sec;
     if (sec.proj) {
       ctx.beginPath(); sec.proj.forEach((q, i) => { const px = X(q[0]), py = Z(q[1]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }); ctx.closePath();
-      ctx.fillStyle = G.p.open < 0 ? 'rgba(79,141,255,0.16)' : 'rgba(255,106,61,0.16)'; ctx.fill();
-      ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.strokeStyle = G.p.open < 0 ? 'rgba(79,141,255,0.65)' : 'rgba(255,106,61,0.65)'; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(${G.p.open < 0 ? '154,163,178' : TH.dikeRGB},0.15)`; ctx.fill();
+      ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${G.p.open < 0 ? '154,163,178' : TH.dikeRGB},0.65)`; ctx.stroke(); ctx.setLineDash([]);
     }
     if (sec.cut) {
       ctx.beginPath(); ctx.moveTo(X(sec.cut[0][0]), Z(sec.cut[0][1])); ctx.lineTo(X(sec.cut[1][0]), Z(sec.cut[1][1]));
-      ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = G.p.open < 0 ? 'rgba(79,141,255,0.35)' : 'rgba(255,106,61,0.35)'; ctx.stroke();
-      ctx.lineWidth = 3; ctx.strokeStyle = G.p.open < 0 ? '#4f8dff' : '#ff6a3d'; ctx.stroke();
+      ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = TH.dikeHalo; ctx.stroke();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = G.p.open < 0 ? TH.dikeOpen : TH.dike; ctx.stroke();
     }
     if (sec.mogi) {
       const m = sec.mogi, al = clamp(1 - m.off / (0.25 * D.len), 0.25, 1), px = X(m.s), py = Z(m.depth);
-      ctx.globalAlpha = al; ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * Math.PI); ctx.fillStyle = m.dV >= 0 ? '#ffa040' : '#8f7dff'; ctx.fill();
-      ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = al; ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fillStyle = TH.dike; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = TH.dikeHalo; ctx.stroke();
+      ctx.fillStyle = TH.dark ? '#111827' : '#ffffff'; ctx.font = `700 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m.dV >= 0 ? '+' : '−', px, py + 0.5); ctx.globalAlpha = 1;
     }
     ctx.restore();
     ctx.strokeStyle = TH.line2; ctx.lineWidth = 1;
@@ -1217,7 +1246,7 @@ class ProfilePanel {
       for (let i = 0; i < arr.length; i++) { const px = X(D.s[i]), py = Y(arr[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
       ctx.setLineDash(dash); ctx.lineWidth = k === 'U' || k === 'Hp' ? 2.2 : 1.7; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
     }
-    if (sec.cut) { const px = Math.round(X((sec.cut[0][0] + sec.cut[1][0]) / 2)) + 0.5; ctx.strokeStyle = 'rgba(255,106,61,0.45)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(px, r1.y); ctx.lineTo(px, r1.y + r1.h); ctx.stroke(); ctx.setLineDash([]); }
+    if (sec.cut) { const px = Math.round(X((sec.cut[0][0] + sec.cut[1][0]) / 2)) + 0.5; ctx.strokeStyle = `rgba(${TH.dikeRGB},0.45)`; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(px, r1.y); ctx.lineTo(px, r1.y + r1.h); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();
     // legend
     this.hit = []; let lx = r1.x; const ly = 14;
@@ -1295,7 +1324,7 @@ const V3 = (function () {
   let sGeo, sPos, sUv, sMat, tex, texCv, texCtx, tmpCv, tmpData = null, texLo, loCv, loCtx;
   let box = null, kGeo = null, kPos = null, rimGeo = null, rimPos = null, bIdx = null;
   let dikeGeo, dikePos, dikeMat, dikeEdgeGeo, dike, dikeEdge, drops, dropsGeo, mogi, mogiMat, mogiDrop, mogiDropGeo;
-  let dikeGhost, dikeGhostEdge, mogiGhost, mogiGhostMat;
+  let dikeGhost, dikeGhostEdge, mogiGhost, mogiGhostMat, badgeP, badgeM;
   const SEG = 180; let curH = -1, curD = -1;
   function init() {
     if (!window.THREE || !THREE.OrbitControls) return false;
@@ -1329,22 +1358,32 @@ const V3 = (function () {
     for (let j = 1; j <= SEG; j++) B.push(j * (SEG + 1));
     bIdx = B;
     dikePos = new Float32Array(12); dikeGeo = new THREE.BufferGeometry(); dikeGeo.setAttribute('position', new THREE.BufferAttribute(dikePos, 3)); dikeGeo.setIndex([0, 1, 2, 0, 2, 3]);
-    dikeMat = new THREE.MeshLambertMaterial({ color: 0xff6a3d, emissive: 0x6b1a00, side: THREE.DoubleSide });
+    dikeMat = new THREE.MeshLambertMaterial({ color: 0x2c313a, side: THREE.DoubleSide });
     dike = new THREE.Mesh(dikeGeo, dikeMat); dike.renderOrder = 1; scene.add(dike);
     dikeEdgeGeo = new THREE.BufferGeometry(); dikeEdgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
-    dikeEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0xffd2b8 })); dikeEdge.renderOrder = 1; scene.add(dikeEdge);
-    dikeGhost = new THREE.Mesh(dikeGeo, new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.42, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); dikeGhost.renderOrder = 8; scene.add(dikeGhost);
-    dikeGhostEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0xffb08a, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false })); dikeGhostEdge.renderOrder = 9; scene.add(dikeGhostEdge);
+    dikeEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0x0b0d12 })); dikeEdge.renderOrder = 1; scene.add(dikeEdge);
+    dikeGhost = new THREE.Mesh(dikeGeo, new THREE.MeshBasicMaterial({ color: 0x2c313a, transparent: true, opacity: 0.46, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); dikeGhost.renderOrder = 8; scene.add(dikeGhost);
+    dikeGhostEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0x0b0d12, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false })); dikeGhostEdge.renderOrder = 9; scene.add(dikeGhostEdge);
     dropsGeo = new THREE.BufferGeometry(); dropsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
     drops = new THREE.LineSegments(dropsGeo, new THREE.LineDashedMaterial({ color: 0xa8b4c8, dashSize: 0.2, gapSize: 0.16, transparent: true, opacity: 0.85 })); scene.add(drops);
-    mogiMat = new THREE.MeshLambertMaterial({ color: 0xffa040, emissive: 0x5a2600 });
+    mogiMat = new THREE.MeshLambertMaterial({ color: 0x2c313a });
     mogi = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), mogiMat); scene.add(mogi);
-    mogiGhostMat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.28, depthTest: false, depthWrite: false });
+    mogiGhostMat = new THREE.MeshBasicMaterial({ color: 0x2c313a, transparent: true, opacity: 0.32, depthTest: false, depthWrite: false });
     mogiGhost = new THREE.Mesh(mogi.geometry, mogiGhostMat); mogiGhost.renderOrder = 8; scene.add(mogiGhost);
     mogiDropGeo = new THREE.BufferGeometry(); mogiDropGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
     mogiDrop = new THREE.LineSegments(mogiDropGeo, drops.material); scene.add(mogiDrop);
+    badgeP = badge('+ΔV'); badgeM = badge('−ΔV'); scene.add(badgeP, badgeM);
     controls.addEventListener('start', () => { if (controls.autoRotate) { /* keep spinning */ } });
     ok = true; loop(); return true;
+  }
+  function badge(text) {
+    const fs = 56, c = document.createElement('canvas'), ctx = c.getContext('2d'), font = `700 ${fs}px ${FONT}`;
+    ctx.font = font; const w = Math.ceil(ctx.measureText(text).width) + 40; c.width = w; c.height = fs + 28;
+    ctx.fillStyle = 'rgba(17,22,30,0.86)'; pill(ctx, 2, 2, w - 4, c.height - 4, (c.height - 4) / 2); ctx.fill();
+    ctx.font = font; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, c.height / 2 + 2);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.minFilter = THREE.LinearFilter;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false }));
+    s.userData.aspect = w / c.height; s.renderOrder = 21; s.visible = false; return s;
   }
   function lineSegs(arr, color, opacity) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
@@ -1417,15 +1456,17 @@ const V3 = (function () {
       const dp = dropsGeo.attributes.position.array; let m = 0;
       for (const ci of [2, 3]) { dp[m++] = c[ci][0]; dp[m++] = -c[ci][2]; dp[m++] = -c[ci][1]; dp[m++] = c[ci][0]; dp[m++] = 0; dp[m++] = -c[ci][1]; }
       dropsGeo.attributes.position.needsUpdate = true; drops.computeLineDistances(); dropsGeo.computeBoundingSphere();
-      const closing = p.open < 0; dikeMat.color.setHex(closing ? 0x4f8dff : 0xff6a3d); dikeMat.emissive.setHex(closing ? 0x0d2a66 : 0x6b1a00);
-      dikeGhost.material.color.setHex(closing ? 0x5b95ff : 0xff7a45); dikeGhostEdge.material.color.setHex(closing ? 0x9cc0ff : 0xffb08a);
+      const closing = p.open < 0, dk = TH.dark, fill = closing ? (dk ? 0x7f8898 : 0x9aa3b2) : (dk ? 0xd6dce6 : 0x2c313a), edge = dk ? 0xffffff : 0x0b0d12;
+      dikeMat.color.setHex(fill); dikeMat.emissive.setHex(dk ? 0x1a1f28 : 0x000000); dikeEdge.material.color.setHex(edge);
+      dikeGhost.material.color.setHex(fill); dikeGhost.material.opacity = dk ? 0.36 : 0.46; dikeGhostEdge.material.color.setHex(edge);
     }
-    mogi.visible = mogiDrop.visible = mogiGhost.visible = !!p.mogiOn;
+    mogi.visible = mogiDrop.visible = mogiGhost.visible = !!p.mogiOn; badgeP.visible = badgeM.visible = false;
     if (p.mogiOn) {
       const dV = effDV(p), r = clamp(0.2 * Math.cbrt(Math.abs(dV) + 0.01), 0.22, 2.4) * Math.sqrt(Math.max(curH, 4) / 15);
       mogi.scale.setScalar(r); mogi.position.set(p.mx, -p.md, -p.my);
-      mogiGhost.scale.setScalar(r); mogiGhost.position.copy(mogi.position); mogiGhostMat.color.setHex(dV >= 0 ? 0xffa040 : 0x8f7dff);
-      mogiMat.color.setHex(dV >= 0 ? 0xffa040 : 0x8f7dff); mogiMat.emissive.setHex(dV >= 0 ? 0x5a2600 : 0x221a66);
+      mogiGhost.scale.setScalar(r); mogiGhost.position.copy(mogi.position);
+      const sc = TH.dark ? 0xd6dce6 : 0x2c313a; mogiMat.color.setHex(sc); mogiMat.emissive.setHex(TH.dark ? 0x1a1f28 : 0x000000); mogiGhostMat.color.setHex(sc);
+      const bd = dV >= 0 ? badgeP : badgeM, bh = Math.max(curH, 4) * 0.045; bd.visible = true; bd.scale.set(bh * bd.userData.aspect, bh, 1); bd.position.set(p.mx + r * 1.2 + bh * bd.userData.aspect * 0.5, -p.md + r * 1.1, -p.my);
       const mp = mogiDropGeo.attributes.position.array; mp[0] = p.mx; mp[1] = -p.md + r; mp[2] = -p.my; mp[3] = p.mx; mp[4] = 0; mp[5] = -p.my;
       mogiDropGeo.attributes.position.needsUpdate = true; mogiDrop.computeLineDistances(); mogiDropGeo.computeBoundingSphere();
     }
@@ -1446,7 +1487,7 @@ const V3 = (function () {
     if (prevH > 0 && !resetPending) {
       const off = camera.position.clone().sub(controls.target).multiplyScalar(H / prevH);
       controls.target.copy(tgt); camera.position.copy(tgt).add(off);
-    } else { const k = ((camera.aspect || 1.6) < 1.25 ? 1.38 : 1.1) * (1 + 0.012 * D); controls.target.copy(tgt); camera.position.set(H * 1.7 * k, tgt.y + H * 1.78 * k, H * 2.25 * k); resetPending = false; }
+    } else { const k = ((camera.aspect || 1.6) < 1.25 ? 1.52 : 1.1) * (1 + 0.012 * D); controls.target.copy(tgt); camera.position.set(H * 1.7 * k, tgt.y + H * 1.78 * k, H * 2.25 * k); resetPending = false; }
     camera.near = H * 0.01; camera.far = H * 50; camera.updateProjectionMatrix(); controls.update();
   }
   function update(q) {
@@ -1488,7 +1529,9 @@ function update3DLegend() {
   pa.legend3.innerHTML = `<div>${VIEW_NAME[v].replace(' (unwrapped)', '')}</div>`;
   const c = el('canvas'); c.width = 256; c.height = 1; c.getContext('2d').drawImage(cmStrip(cm, true), 0, 0); pa.legend3.append(c);
   pa.legend3.append(el('div', 'lr', `<span>${kind === 'div' ? fmtS(lo, d) : fmt(lo, d)}</span><span>${kind === 'div' ? fmtS(hi, d) : fmt(hi, d)} ${unit}</span>`));
-  pa.note3.textContent = `Relief ×${Math.round(P.exag).toLocaleString('en-US')} · depth to scale · drag to rotate, scroll to zoom`;
+  const over = P.exag > exagLimit(G.p) * 1.001, ex = Math.round(P.exag).toLocaleString('en-US');
+  pa.note3.classList.toggle('warn', over);
+  pa.note3.textContent = over ? `Relief ×${ex} cuts into the intrusion · use Display → Auto exaggeration` : `Relief ×${ex} · depth to scale · drag to rotate, scroll to zoom`;
 }
 
 /* =========================================================================
@@ -1496,7 +1539,7 @@ function update3DLegend() {
    ========================================================================= */
 const PANELS = {};
 const DBG = { last: null };
-window.DikeLab = { debug: DBG, version: '1.0.0' };
+window.DikeLab = { debug: DBG, version: '1.1.0' };
 let ovRaf = 0;
 function requestOverlays() {
   if (ovRaf) return;

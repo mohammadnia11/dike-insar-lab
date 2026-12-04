@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dike InSAR Lab · Interactive dike deformation and interferogram simulator</title>
 <meta name="description" content="Interactive 3D forward model of surface deformation from magmatic dikes, sills and reservoirs, with synthetic Sentinel-1, NISAR and ALOS-2 interferograms. Okada (1985) and Mogi models running entirely in the browser.">
-<meta name="theme-color" content="#0b111b">
+<meta name="theme-color" content="#f7f9fc">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dike InSAR Lab · Interactive dike deformation and interferogram simulator">
 <meta property="og:description" content="Build a dike, sill or magma reservoir and watch the ground deform in 3D, with synthetic Sentinel-1, NISAR and ALOS-2 interferograms. Runs entirely in the browser.">
@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sb:340px;--r:12px}
-body.dark{--bg:#070b12;--bg2:#0b111b;--panel:#0f1622;--panel2:#131c2b;--line:#1d2839;--line2:#2a3850;--ink:#e9eef7;--ink2:#c2ccdc;--muted:#8592a9;--faint:#5d6a80;--accent:#5fb6ff;--accent2:#7ce0c3;--accent-ink:#04111e;--magma:#ff7a45;--track:#22304a;--chip:#121b2a;--hover:#182335;--shadow:0 10px 30px rgba(0,0,0,.35);--glass:rgba(10,16,26,.72);color-scheme:dark}
-body.light{--bg:#edf1f6;--bg2:#f7f9fc;--panel:#ffffff;--panel2:#f6f8fb;--line:#dde3ec;--line2:#c9d2df;--ink:#142034;--ink2:#34435b;--muted:#64728a;--faint:#94a0b3;--accent:#1667db;--accent2:#0b8f78;--accent-ink:#ffffff;--magma:#e0560f;--track:#d7dfea;--chip:#f1f4f9;--hover:#eef3fa;--shadow:0 6px 22px rgba(25,40,70,.08);--glass:rgba(255,255,255,.82);color-scheme:light}
+body.dark{--bg:#070b12;--bg2:#0b111b;--panel:#0f1622;--panel2:#131c2b;--line:#1d2839;--line2:#2a3850;--ink:#e9eef7;--ink2:#c2ccdc;--muted:#8592a9;--faint:#5d6a80;--accent:#5fb6ff;--accent2:#7ce0c3;--accent-ink:#04111e;--magma:#ff7a45;--dike:#d6dce6;--track:#22304a;--chip:#121b2a;--hover:#182335;--shadow:0 10px 30px rgba(0,0,0,.35);--glass:rgba(10,16,26,.72);color-scheme:dark}
+body.light{--bg:#edf1f6;--bg2:#f7f9fc;--panel:#ffffff;--panel2:#f6f8fb;--line:#dde3ec;--line2:#c9d2df;--ink:#142034;--ink2:#34435b;--muted:#64728a;--faint:#94a0b3;--accent:#1667db;--accent2:#0b8f78;--accent-ink:#ffffff;--magma:#e0560f;--dike:#2c313a;--track:#d7dfea;--chip:#f1f4f9;--hover:#eef3fa;--shadow:0 6px 22px rgba(25,40,70,.08);--glass:rgba(255,255,255,.82);color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -55,8 +55,9 @@ a.btn{text-decoration:none;color:inherit}
 .preset svg{width:38px;height:26px}
 .preset svg .g{stroke:var(--faint);stroke-width:1.2;fill:none}
 .preset svg .s{stroke:var(--accent);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.preset svg .m{fill:var(--magma)}
-.preset svg .ml{stroke:var(--magma);stroke-width:2.6;stroke-linecap:round}
+.preset svg .m{fill:var(--dike)}
+.preset svg .mf{fill:var(--dike);opacity:.88}
+.preset svg .ml{stroke:var(--dike);stroke-width:2.6;stroke-linecap:round}
 .preset svg .o{stroke:var(--line2);stroke-width:1.3;fill:none}
 details.sec{border:1px solid var(--line);border-radius:11px;background:var(--panel);margin-bottom:9px}
 details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 11px;user-select:none}
@@ -132,6 +133,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .three-wrap canvas{cursor:grab}
 .three-wrap canvas:active{cursor:grabbing}
 .three-note{position:absolute;left:10px;bottom:8px;font-size:10.8px;color:var(--muted);pointer-events:none;background:var(--glass);padding:3px 8px;border-radius:6px}
+.three-note.warn{color:#8a4b00;background:rgba(255,236,200,.95)}
+body.dark .three-note.warn{color:#ffd28a;background:rgba(58,38,4,.85)}
 .three-legend{position:absolute;right:10px;top:10px;pointer-events:none;background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:6px 9px 5px;font-size:10.8px;color:var(--ink2);text-align:center;width:172px}
 .three-legend canvas{position:static;width:100%;height:10px;border-radius:3px;display:block;margin:4px 0 3px}
 .three-legend .lr{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--muted)}
@@ -178,7 +181,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
 @media (max-width:520px){.actions .btn .lbl{display:none}.actions .btn{padding:0 8px}.ptools select{display:none}.psub{display:none}}
 </style>
 </head>
-<body class="dark">
+<body class="light">
 <div id="app">
   <header id="topbar">
     <div class="brand">
@@ -189,7 +192,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
           <ellipse cx="11.5" cy="17" rx="3" ry="6.5"/><ellipse cx="11.5" cy="17" rx="6" ry="10"/>
           <ellipse cx="22.5" cy="17" rx="3" ry="6.5"/><ellipse cx="22.5" cy="17" rx="6" ry="10"/>
         </g>
-        <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#ff7a45"/>
+        <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#eef2f8"/>
       </svg>
       <div><h1>Dike InSAR Lab</h1><p>Surface deformation and synthetic interferograms from magmatic intrusions · Okada (1985) · Mogi (1958)</p></div>
     </div>
@@ -244,7 +247,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
           <li><b>Scenarios</b> (top of the left panel) load ready-made intrusions. Every slider then edits the model live; the number box next to each slider accepts exact values, and double-clicking a slider's name restores its default.</li>
           <li><b>Panels.</b> Each of the three upper panels has a menu in its header: switch it to the 3D block model, either interferogram, the unwrapped line-of-sight maps or the east, north, vertical and horizontal displacement. The <svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> button enlarges a panel; <kbd>Esc</kbd> returns.</li>
           <li><b>Maps.</b> Hover to read all displacement components at a point. <b>Drag</b> on any map to draw your own profile line; <b>double-click</b> to return to the automatic profile across the dike. <b>Shift-click</b> moves the dike (or the reservoir, if the dike is off) to that point.</li>
-          <li><b>3D block.</b> Drag to rotate, right-drag (or two fingers) to pan, scroll to zoom. The surface relief shows vertical displacement with the exaggeration set under <i>Display</i>; the dike and reservoir sit at their true depth. The menu in the panel header chooses which map is draped on the surface.</li>
+          <li><b>3D block.</b> Drag to rotate, right-drag (or two fingers) to pan, scroll to zoom. The surface relief shows vertical displacement with the exaggeration set under <i>Display</i>; the dike and reservoir sit at their true depth. <i>Auto exaggeration</i> keeps the exaggerated surface clear of the intrusion, and the note under the block turns amber if a manual value cuts into it. The menu in the panel header chooses which map is draped on the surface.</li>
           <li><b>Profile and cross-section.</b> The lower-left panel plots displacement along the profile and, below it, the intrusion in cross-section at true scale. Click the legend to hide or show a curve.</li>
           <li><b>Propagation.</b> Press <i>Play</i> to grow the dike laterally, upward or in opening, or drag the time bar to step through the sequence.</li>
           <li><b>Share</b> copies a link that restores the exact scenario; <b>Export</b> saves the dashboard image, the model grid (CSV) or the parameters (JSON).</li>
@@ -260,7 +263,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
           <li><b>Depth to the top.</b> The deeper the upper edge, the farther apart the two uplift peaks and the broader and shallower the trough. For a vertical dike 5 km tall the peaks are about 4.8 km apart when the top is at 1 km and about 12 km apart when it is at 4 km (Okada model, Poisson's ratio 0.25). This is wider than the common "twice the depth" rule of thumb, because the spacing also depends on the dike's height, so estimate depth by inversion rather than by eye.</li>
           <li><b>Dip.</b> A dipping dike produces asymmetric uplift, larger above the hanging wall (the side the dike dips toward).</li>
           <li><b>Ascending versus descending.</b> For a north–south dike, the eastward and westward motions project with opposite signs into the two look directions, so the two interferograms are close to mirror images. Their difference isolates the east component; their sum isolates the vertical.</li>
-          <li><b>The polar-orbit blind spot.</b> Radar satellites in near-polar orbits are almost insensitive to north–south motion. An east–west dike therefore shows little of its horizontal opening in the line of sight, and its interferograms are dominated by the vertical component.</li>
+          <li><b>The polar-orbit blind spot.</b> Radar satellites in near-polar orbits are almost insensitive to north–south motion. A vertical dike striking east–west (<i>Vertical E–W dike</i>) therefore shows little of its horizontal opening in the line of sight, and its interferograms are dominated by the vertical component.</li>
           <li><b>Dike, sill or reservoir?</b> A sill or a point source gives concentric fringes without a central trough. For a sill the uplift volume at the surface equals the intrusion volume; a dike shows only part of its volume as uplift, so uplift volume alone underestimates dike volume.</li>
           <li><b>Near-field decorrelation.</b> Close to a shallow dike the fringes become denser than the radar can resolve. An interferogram cannot record more than half a fringe of phase change between neighbouring pixels, so these zones lose coherence; switch on <i>Noise and coherence → Gradient decorrelation</i> to see where.</li>
         </ul>

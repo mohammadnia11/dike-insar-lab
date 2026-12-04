@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dike InSAR Lab · Interactive dike deformation and interferogram simulator</title>
 <meta name="description" content="Interactive 3D forward model of surface deformation from magmatic dikes, sills and reservoirs, with synthetic Sentinel-1, NISAR and ALOS-2 interferograms. Okada (1985) and Mogi models running entirely in the browser.">
-<meta name="theme-color" content="#0b111b">
+<meta name="theme-color" content="#f7f9fc">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dike InSAR Lab · Interactive dike deformation and interferogram simulator">
 <meta property="og:description" content="Build a dike, sill or magma reservoir and watch the ground deform in 3D, with synthetic Sentinel-1, NISAR and ALOS-2 interferograms. Runs entirely in the browser.">
@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sb:340px;--r:12px}
-body.dark{--bg:#070b12;--bg2:#0b111b;--panel:#0f1622;--panel2:#131c2b;--line:#1d2839;--line2:#2a3850;--ink:#e9eef7;--ink2:#c2ccdc;--muted:#8592a9;--faint:#5d6a80;--accent:#5fb6ff;--accent2:#7ce0c3;--accent-ink:#04111e;--magma:#ff7a45;--track:#22304a;--chip:#121b2a;--hover:#182335;--shadow:0 10px 30px rgba(0,0,0,.35);--glass:rgba(10,16,26,.72);color-scheme:dark}
-body.light{--bg:#edf1f6;--bg2:#f7f9fc;--panel:#ffffff;--panel2:#f6f8fb;--line:#dde3ec;--line2:#c9d2df;--ink:#142034;--ink2:#34435b;--muted:#64728a;--faint:#94a0b3;--accent:#1667db;--accent2:#0b8f78;--accent-ink:#ffffff;--magma:#e0560f;--track:#d7dfea;--chip:#f1f4f9;--hover:#eef3fa;--shadow:0 6px 22px rgba(25,40,70,.08);--glass:rgba(255,255,255,.82);color-scheme:light}
+body.dark{--bg:#070b12;--bg2:#0b111b;--panel:#0f1622;--panel2:#131c2b;--line:#1d2839;--line2:#2a3850;--ink:#e9eef7;--ink2:#c2ccdc;--muted:#8592a9;--faint:#5d6a80;--accent:#5fb6ff;--accent2:#7ce0c3;--accent-ink:#04111e;--magma:#ff7a45;--dike:#d6dce6;--track:#22304a;--chip:#121b2a;--hover:#182335;--shadow:0 10px 30px rgba(0,0,0,.35);--glass:rgba(10,16,26,.72);color-scheme:dark}
+body.light{--bg:#edf1f6;--bg2:#f7f9fc;--panel:#ffffff;--panel2:#f6f8fb;--line:#dde3ec;--line2:#c9d2df;--ink:#142034;--ink2:#34435b;--muted:#64728a;--faint:#94a0b3;--accent:#1667db;--accent2:#0b8f78;--accent-ink:#ffffff;--magma:#e0560f;--dike:#2c313a;--track:#d7dfea;--chip:#f1f4f9;--hover:#eef3fa;--shadow:0 6px 22px rgba(25,40,70,.08);--glass:rgba(255,255,255,.82);color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -55,8 +55,9 @@ a.btn{text-decoration:none;color:inherit}
 .preset svg{width:38px;height:26px}
 .preset svg .g{stroke:var(--faint);stroke-width:1.2;fill:none}
 .preset svg .s{stroke:var(--accent);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.preset svg .m{fill:var(--magma)}
-.preset svg .ml{stroke:var(--magma);stroke-width:2.6;stroke-linecap:round}
+.preset svg .m{fill:var(--dike)}
+.preset svg .mf{fill:var(--dike);opacity:.88}
+.preset svg .ml{stroke:var(--dike);stroke-width:2.6;stroke-linecap:round}
 .preset svg .o{stroke:var(--line2);stroke-width:1.3;fill:none}
 details.sec{border:1px solid var(--line);border-radius:11px;background:var(--panel);margin-bottom:9px}
 details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 11px;user-select:none}
@@ -132,6 +133,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .three-wrap canvas{cursor:grab}
 .three-wrap canvas:active{cursor:grabbing}
 .three-note{position:absolute;left:10px;bottom:8px;font-size:10.8px;color:var(--muted);pointer-events:none;background:var(--glass);padding:3px 8px;border-radius:6px}
+.three-note.warn{color:#8a4b00;background:rgba(255,236,200,.95)}
+body.dark .three-note.warn{color:#ffd28a;background:rgba(58,38,4,.85)}
 .three-legend{position:absolute;right:10px;top:10px;pointer-events:none;background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:6px 9px 5px;font-size:10.8px;color:var(--ink2);text-align:center;width:172px}
 .three-legend canvas{position:static;width:100%;height:10px;border-radius:3px;display:block;margin:4px 0 3px}
 .three-legend .lr{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--muted)}
@@ -178,7 +181,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
 @media (max-width:520px){.actions .btn .lbl{display:none}.actions .btn{padding:0 8px}.ptools select{display:none}.psub{display:none}}
 </style>
 </head>
-<body class="dark">
+<body class="light">
 <div id="app">
   <header id="topbar">
     <div class="brand">
@@ -189,7 +192,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
           <ellipse cx="11.5" cy="17" rx="3" ry="6.5"/><ellipse cx="11.5" cy="17" rx="6" ry="10"/>
           <ellipse cx="22.5" cy="17" rx="3" ry="6.5"/><ellipse cx="22.5" cy="17" rx="6" ry="10"/>
         </g>
-        <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#ff7a45"/>
+        <rect x="16.1" y="8" width="1.8" height="18" rx=".9" fill="#eef2f8"/>
       </svg>
       <div><h1>Dike InSAR Lab</h1><p>Surface deformation and synthetic interferograms from magmatic intrusions · Okada (1985) · Mogi (1958)</p></div>
     </div>
@@ -244,7 +247,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
           <li><b>Scenarios</b> (top of the left panel) load ready-made intrusions. Every slider then edits the model live; the number box next to each slider accepts exact values, and double-clicking a slider's name restores its default.</li>
           <li><b>Panels.</b> Each of the three upper panels has a menu in its header: switch it to the 3D block model, either interferogram, the unwrapped line-of-sight maps or the east, north, vertical and horizontal displacement. The <svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> button enlarges a panel; <kbd>Esc</kbd> returns.</li>
           <li><b>Maps.</b> Hover to read all displacement components at a point. <b>Drag</b> on any map to draw your own profile line; <b>double-click</b> to return to the automatic profile across the dike. <b>Shift-click</b> moves the dike (or the reservoir, if the dike is off) to that point.</li>
-          <li><b>3D block.</b> Drag to rotate, right-drag (or two fingers) to pan, scroll to zoom. The surface relief shows vertical displacement with the exaggeration set under <i>Display</i>; the dike and reservoir sit at their true depth. The menu in the panel header chooses which map is draped on the surface.</li>
+          <li><b>3D block.</b> Drag to rotate, right-drag (or two fingers) to pan, scroll to zoom. The surface relief shows vertical displacement with the exaggeration set under <i>Display</i>; the dike and reservoir sit at their true depth. <i>Auto exaggeration</i> keeps the exaggerated surface clear of the intrusion, and the note under the block turns amber if a manual value cuts into it. The menu in the panel header chooses which map is draped on the surface.</li>
           <li><b>Profile and cross-section.</b> The lower-left panel plots displacement along the profile and, below it, the intrusion in cross-section at true scale. Click the legend to hide or show a curve.</li>
           <li><b>Propagation.</b> Press <i>Play</i> to grow the dike laterally, upward or in opening, or drag the time bar to step through the sequence.</li>
           <li><b>Share</b> copies a link that restores the exact scenario; <b>Export</b> saves the dashboard image, the model grid (CSV) or the parameters (JSON).</li>
@@ -260,7 +263,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;
           <li><b>Depth to the top.</b> The deeper the upper edge, the farther apart the two uplift peaks and the broader and shallower the trough. For a vertical dike 5 km tall the peaks are about 4.8 km apart when the top is at 1 km and about 12 km apart when it is at 4 km (Okada model, Poisson's ratio 0.25). This is wider than the common "twice the depth" rule of thumb, because the spacing also depends on the dike's height, so estimate depth by inversion rather than by eye.</li>
           <li><b>Dip.</b> A dipping dike produces asymmetric uplift, larger above the hanging wall (the side the dike dips toward).</li>
           <li><b>Ascending versus descending.</b> For a north–south dike, the eastward and westward motions project with opposite signs into the two look directions, so the two interferograms are close to mirror images. Their difference isolates the east component; their sum isolates the vertical.</li>
-          <li><b>The polar-orbit blind spot.</b> Radar satellites in near-polar orbits are almost insensitive to north–south motion. An east–west dike therefore shows little of its horizontal opening in the line of sight, and its interferograms are dominated by the vertical component.</li>
+          <li><b>The polar-orbit blind spot.</b> Radar satellites in near-polar orbits are almost insensitive to north–south motion. A vertical dike striking east–west (<i>Vertical E–W dike</i>) therefore shows little of its horizontal opening in the line of sight, and its interferograms are dominated by the vertical component.</li>
           <li><b>Dike, sill or reservoir?</b> A sill or a point source gives concentric fringes without a central trough. For a sill the uplift volume at the surface equals the intrusion volume; a dike shows only part of its volume as uplift, so uplift volume alone underestimates dike volume.</li>
           <li><b>Near-field decorrelation.</b> Close to a shallow dike the fringes become denser than the radar can resolve. An interferogram cannot record more than half a fringe of phase change between neighbouring pixels, so these zones lose coherence; switch on <i>Noise and coherence → Gradient decorrelation</i> to see where.</li>
         </ul>
@@ -1707,7 +1710,7 @@ const DEFAULTS = {
   exag: 15000, opacity: 1, block: true, drape: 'ifgA',
   aps: 0, seed: 7, decor: false, pix: 40,
   animMode: 'lat1', animDur: 6, loop: true,
-  theme: 'dark', viewA: '3d', viewB: 'ifgA', viewC: 'ifgD'
+  theme: 'light', viewA: '3d', viewB: 'ifgA', viewC: 'ifgD'
 };
 const P = Object.assign({}, DEFAULTS);
 const KIND = {};
@@ -1745,17 +1748,27 @@ const PRESETS = [
   { id: 'shallow', label: 'Shallow dike', set: { L: 12, W: 4, top: 0.25, open: 1.5 } },
   { id: 'deep', label: 'Deep dike', set: { L: 14, W: 6, top: 4, open: 2, H: 25 } },
   { id: 'dipping', label: 'Dipping dike', set: { dip: 60, W: 6 } },
-  { id: 'ew', label: 'E–W dike', set: { strike: 90 } },
+  { id: 'ew', label: 'Vertical E–W dike', set: { strike: 90 } },
   { id: 'sill', label: 'Sill', set: { dip: 0, top: 3, W: 6, L: 6, open: 0.6 } },
   { id: 'mogi', label: 'Inflating reservoir', set: { dikeOn: false, mogiOn: true, mx: 0, my: 0, md: 4, dV: 12 } },
-  { id: 'feeder', label: 'Dike + reservoir', set: { mogiOn: true, L: 16, W: 5, top: 0.8, strike: 35, open: 1.5, xc: 3, yc: 3, mx: -4.5, my: -3.5, md: 4.5, link: true, ratio: 3, H: 22 } }
+  { id: 'feeder', label: 'Dike + reservoir', set: { mogiOn: true, L: 16, W: 5, top: 1, strike: 35, open: 1.5, xc: 3, yc: 3, mx: -6.5, my: -5.5, md: 6, link: true, ratio: 3, H: 22 } }
 ];
+const PRESET_TIPS = {
+  vertical: 'Vertical dike striking north\u2013south, top at 1 km: the reference case.',
+  shallow: 'Vertical dike with its top at 250 m: a narrow trough and very dense near-field fringes.',
+  deep: 'Vertical dike with its top at 4 km: a broad, smooth signal with widely spaced uplift lobes.',
+  dipping: 'Dike dipping 60\u00b0 to the east: uplift concentrated above the hanging wall.',
+  ew: 'Vertical dike striking east\u2013west (strike 90\u00b0, dip 90\u00b0). It is still a vertical sheet, not a sill: its opening pushes the ground north and south, which near-polar radar orbits barely see.',
+  sill: 'Horizontal sill at 3 km: concentric fringes and no central trough.',
+  mogi: 'Inflating point source (Mogi) at 4 km depth.',
+  feeder: '16 km dike fed by a reservoir that deflates by one third of the dike volume.'
+};
 const ICONS = {
   vertical: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c4.5 0 6.5-3.6 10-3.6 2.6 0 3.4 3.4 6 3.4s3.4-3.4 6-3.4c3.5 0 5.5 3.6 10 3.6"/><rect class="m" x="17.8" y="10.5" width="2.4" height="13" rx="1"/>',
   shallow: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c5 0 8-3.8 12-3.8 2.2 0 2.8 4.4 4 4.4s1.8-4.4 4-4.4c4 0 7 3.8 12 3.8"/><rect class="m" x="17.8" y="9" width="2.4" height="9" rx="1"/>',
   deep: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c4 0 7-2.4 10.5-2.4 2.5 0 3.6 1.4 5.5 1.4s3-1.4 5.5-1.4C28 4.6 31 7 35 7"/><rect class="m" x="17.8" y="15" width="2.4" height="9.5" rx="1"/>',
   dipping: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c4.5 0 6.5-2.2 9.5-2.2 2.4 0 3 2.6 5.4 2.6 2.8 0 4-4.6 7.6-4.6C30 2.8 32 7 35 7"/><line class="ml" x1="15.5" y1="11" x2="22.5" y2="23.5"/>',
-  ew: '<rect class="o" x="9" y="2.5" width="20" height="21" rx="2"/><rect class="m" x="12" y="12" width="14" height="2.4" rx="1"/><path class="s" d="M5.5 19V6.5M3.4 9l2.1-2.6L7.6 9"/>',
+  ew: '<path class="o" d="M3 12.5h21l11-8.5H14z"/><path class="mf" d="M8.5 8.2h21v12.6h-21z"/><path class="g" d="M3 12.5h21l11-8.5"/><path class="s" d="M5 7.4 7.4 4.4M7.4 4.4l.2 2.4M7.4 4.4l-2.3.6"/>',
   sill: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c6 0 9-3.4 16-3.4S29 7 35 7"/><rect class="m" x="9" y="16" width="20" height="2.4" rx="1"/>',
   mogi: '<path class="g" d="M2 8h34"/><path class="s" d="M3 7c6 0 9-3.6 16-3.6S29 7 35 7"/><circle class="m" cx="19" cy="17.5" r="4.3"/>',
   feeder: '<path class="g" d="M2 8h34"/><path class="s" d="M3 6.4c4 0 6 2.6 9 2.6s5-3.2 9-3.2c2 0 2.6 1.6 4 1.6s2-3.4 4-3.4c2.6 0 4 2.4 6 2.4"/><circle class="m" cx="11" cy="19" r="3.6"/><rect class="m" x="25" y="10.5" width="2.4" height="12" rx="1"/><path class="g" d="M14.4 18 24.6 14" stroke-dasharray="1.6 1.6"/>'
@@ -1793,7 +1806,9 @@ function readTheme() {
     nan: dark ? [44, 52, 66] : [208, 214, 223],
     pill: dark ? 'rgba(7,11,18,0.62)' : 'rgba(255,255,255,0.82)', pillInk: dark ? '#e9eef7' : '#152033',
     cU: dark ? '#ff6b6b' : '#d33a3a', cH: dark ? '#5fb6ff' : '#1f6fd1', cA: dark ? '#c69cff' : '#7b3fb8', cD: dark ? '#ffb454' : '#d9771a',
-    crust: dark ? ['#1a2333', '#0e1520'] : ['#eef1f5', '#dde3ea']
+    crust: dark ? ['#1a2333', '#0e1520'] : ['#eef1f5', '#dde3ea'],
+    dike: dark ? '#d6dce6' : '#2c313a', dikeOpen: dark ? '#7f8898' : '#9aa3b2', dikeRGB: dark ? '214,220,230' : '44,49,58',
+    dikeHalo: dark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.9)'
   };
 }
 function setTheme(t) {
@@ -1876,7 +1891,7 @@ function buildSidebar() {
   const pg = el('div', 'presets');
   for (const pr of PRESETS) {
     const b = el('button', 'preset', `<svg viewBox="0 0 38 26" aria-hidden="true">${ICONS[pr.id]}</svg><span>${pr.label}</span>`);
-    b.type = 'button'; b.dataset.preset = pr.id; b.title = 'Load the ' + pr.label.toLowerCase() + ' scenario';
+    b.type = 'button'; b.dataset.preset = pr.id; b.title = PRESET_TIPS[pr.id] || pr.label;
     b.addEventListener('click', () => applyPreset(pr.id));
     pg.append(b);
   }
@@ -2038,11 +2053,27 @@ function autoExtent(p) {
   if (p.mogiOn) r = Math.max(r, Math.hypot(p.mx, p.my) + 3 * p.md);
   return clamp(Math.ceil(r), 6, 60);
 }
+function exagLimit(p) {
+  // Largest exaggeration for which the exaggerated subsidence above every part of the
+  // intrusion stays above 70 % of that part's depth (60 % for the point source).
+  const src = buildSources(p), o = new Float64Array(3); let lim = Infinity;
+  if (p.dikeOn) {
+    const g = Phys.makeDike(p), sd = Math.sin(g.dip * D2R);
+    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 5; j++) {
+      const a = i / 10, b = j / 5;
+      const E = g.x0E + a * g.L * g.sx + b * g.hw * g.nx, N = g.x0N + a * g.L * g.sy + b * g.hw * g.ny, dep = g.bottom - b * g.W * sd;
+      Phys.displacement(E, N, src, o);
+      if (-o[2] > 1e-6) lim = Math.min(lim, 0.7 * Math.max(dep, 0.3) * 1000 / -o[2]);
+    }
+  }
+  if (p.mogiOn) { Phys.displacement(p.mx, p.my, src, o); if (-o[2] > 1e-6) lim = Math.min(lim, 0.6 * p.md * 1000 / -o[2]); }
+  return lim;
+}
 function autoExag() {
   const m = Math.max(Math.abs(G.stats.uMax), Math.abs(G.stats.uMin), 1e-6);
-  const v = 0.18 * G.H * 1000 / m;
+  const v = Math.min(0.18 * G.H * 1000 / m, exagLimit(G.p));
   const p = Math.pow(10, Math.floor(Math.log10(v)));
-  return clamp(Math.round(v / p * 2) / 2 * p, PD.exag.min, PD.exag.max);
+  return clamp(Math.floor(v / p * 2) / 2 * p, PD.exag.min, PD.exag.max);
 }
 function applyPreset(id) {
   const pr = PRESETS.find(p => p.id === id); if (!pr) return;
@@ -2345,7 +2376,7 @@ function drawSources(ctx, p, toXY, k) {
     ctx.beginPath(); ctx.moveTo(c[2][0], c[2][1]); ctx.lineTo(c[3][0], c[3][1]);
     strokeHalo(ctx, 2.6 * k, '#ffffff', 'rgba(0,0,0,0.6)');
     ctx.beginPath(); ctx.moveTo(c[2][0], c[2][1]); ctx.lineTo(c[3][0], c[3][1]);
-    ctx.lineWidth = 1.2 * k; ctx.strokeStyle = p.open < 0 ? '#4f8dff' : '#ff6a3d'; ctx.stroke();
+    ctx.lineWidth = 1.3 * k; ctx.strokeStyle = p.open < 0 ? '#9aa3b2' : '#1c2028'; ctx.stroke();
   }
   ctx.restore();
   if (p.mogiOn) drawMogiMark(ctx, p, toXY, k);
@@ -2655,8 +2686,8 @@ function drawTip(ctx, toXY) {
   const p = G.p, g = Phys.makeDike(p), c = Phys.dikeCorners(g);
   const end = P.animMode === 'lat1' ? [(c[1][0] + c[2][0]) / 2, (c[1][1] + c[2][1]) / 2] : [(c[0][0] + c[3][0]) / 2, (c[0][1] + c[3][1]) / 2];
   const q = toXY(end[0], end[1]);
-  ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(255,106,61,0.25)'; ctx.fill();
-  ctx.beginPath(); ctx.arc(q[0], q[1], 3.6, 0, 2 * Math.PI); ctx.fillStyle = '#ff6a3d'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(q[0], q[1], 3.6, 0, 2 * Math.PI); ctx.fillStyle = '#1c2028'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
 }
 
 /* =========================================================================
@@ -2771,18 +2802,19 @@ class ProfilePanel {
     const sec = D.sec;
     if (sec.proj) {
       ctx.beginPath(); sec.proj.forEach((q, i) => { const px = X(q[0]), py = Z(q[1]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }); ctx.closePath();
-      ctx.fillStyle = G.p.open < 0 ? 'rgba(79,141,255,0.16)' : 'rgba(255,106,61,0.16)'; ctx.fill();
-      ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.strokeStyle = G.p.open < 0 ? 'rgba(79,141,255,0.65)' : 'rgba(255,106,61,0.65)'; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(${G.p.open < 0 ? '154,163,178' : TH.dikeRGB},0.15)`; ctx.fill();
+      ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${G.p.open < 0 ? '154,163,178' : TH.dikeRGB},0.65)`; ctx.stroke(); ctx.setLineDash([]);
     }
     if (sec.cut) {
       ctx.beginPath(); ctx.moveTo(X(sec.cut[0][0]), Z(sec.cut[0][1])); ctx.lineTo(X(sec.cut[1][0]), Z(sec.cut[1][1]));
-      ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = G.p.open < 0 ? 'rgba(79,141,255,0.35)' : 'rgba(255,106,61,0.35)'; ctx.stroke();
-      ctx.lineWidth = 3; ctx.strokeStyle = G.p.open < 0 ? '#4f8dff' : '#ff6a3d'; ctx.stroke();
+      ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = TH.dikeHalo; ctx.stroke();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = G.p.open < 0 ? TH.dikeOpen : TH.dike; ctx.stroke();
     }
     if (sec.mogi) {
       const m = sec.mogi, al = clamp(1 - m.off / (0.25 * D.len), 0.25, 1), px = X(m.s), py = Z(m.depth);
-      ctx.globalAlpha = al; ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * Math.PI); ctx.fillStyle = m.dV >= 0 ? '#ffa040' : '#8f7dff'; ctx.fill();
-      ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = al; ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fillStyle = TH.dike; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = TH.dikeHalo; ctx.stroke();
+      ctx.fillStyle = TH.dark ? '#111827' : '#ffffff'; ctx.font = `700 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m.dV >= 0 ? '+' : '−', px, py + 0.5); ctx.globalAlpha = 1;
     }
     ctx.restore();
     ctx.strokeStyle = TH.line2; ctx.lineWidth = 1;
@@ -2803,7 +2835,7 @@ class ProfilePanel {
       for (let i = 0; i < arr.length; i++) { const px = X(D.s[i]), py = Y(arr[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
       ctx.setLineDash(dash); ctx.lineWidth = k === 'U' || k === 'Hp' ? 2.2 : 1.7; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
     }
-    if (sec.cut) { const px = Math.round(X((sec.cut[0][0] + sec.cut[1][0]) / 2)) + 0.5; ctx.strokeStyle = 'rgba(255,106,61,0.45)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(px, r1.y); ctx.lineTo(px, r1.y + r1.h); ctx.stroke(); ctx.setLineDash([]); }
+    if (sec.cut) { const px = Math.round(X((sec.cut[0][0] + sec.cut[1][0]) / 2)) + 0.5; ctx.strokeStyle = `rgba(${TH.dikeRGB},0.45)`; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(px, r1.y); ctx.lineTo(px, r1.y + r1.h); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();
     // legend
     this.hit = []; let lx = r1.x; const ly = 14;
@@ -2881,7 +2913,7 @@ const V3 = (function () {
   let sGeo, sPos, sUv, sMat, tex, texCv, texCtx, tmpCv, tmpData = null, texLo, loCv, loCtx;
   let box = null, kGeo = null, kPos = null, rimGeo = null, rimPos = null, bIdx = null;
   let dikeGeo, dikePos, dikeMat, dikeEdgeGeo, dike, dikeEdge, drops, dropsGeo, mogi, mogiMat, mogiDrop, mogiDropGeo;
-  let dikeGhost, dikeGhostEdge, mogiGhost, mogiGhostMat;
+  let dikeGhost, dikeGhostEdge, mogiGhost, mogiGhostMat, badgeP, badgeM;
   const SEG = 180; let curH = -1, curD = -1;
   function init() {
     if (!window.THREE || !THREE.OrbitControls) return false;
@@ -2915,22 +2947,32 @@ const V3 = (function () {
     for (let j = 1; j <= SEG; j++) B.push(j * (SEG + 1));
     bIdx = B;
     dikePos = new Float32Array(12); dikeGeo = new THREE.BufferGeometry(); dikeGeo.setAttribute('position', new THREE.BufferAttribute(dikePos, 3)); dikeGeo.setIndex([0, 1, 2, 0, 2, 3]);
-    dikeMat = new THREE.MeshLambertMaterial({ color: 0xff6a3d, emissive: 0x6b1a00, side: THREE.DoubleSide });
+    dikeMat = new THREE.MeshLambertMaterial({ color: 0x2c313a, side: THREE.DoubleSide });
     dike = new THREE.Mesh(dikeGeo, dikeMat); dike.renderOrder = 1; scene.add(dike);
     dikeEdgeGeo = new THREE.BufferGeometry(); dikeEdgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
-    dikeEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0xffd2b8 })); dikeEdge.renderOrder = 1; scene.add(dikeEdge);
-    dikeGhost = new THREE.Mesh(dikeGeo, new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.42, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); dikeGhost.renderOrder = 8; scene.add(dikeGhost);
-    dikeGhostEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0xffb08a, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false })); dikeGhostEdge.renderOrder = 9; scene.add(dikeGhostEdge);
+    dikeEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0x0b0d12 })); dikeEdge.renderOrder = 1; scene.add(dikeEdge);
+    dikeGhost = new THREE.Mesh(dikeGeo, new THREE.MeshBasicMaterial({ color: 0x2c313a, transparent: true, opacity: 0.46, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); dikeGhost.renderOrder = 8; scene.add(dikeGhost);
+    dikeGhostEdge = new THREE.LineLoop(dikeEdgeGeo, new THREE.LineBasicMaterial({ color: 0x0b0d12, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false })); dikeGhostEdge.renderOrder = 9; scene.add(dikeGhostEdge);
     dropsGeo = new THREE.BufferGeometry(); dropsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
     drops = new THREE.LineSegments(dropsGeo, new THREE.LineDashedMaterial({ color: 0xa8b4c8, dashSize: 0.2, gapSize: 0.16, transparent: true, opacity: 0.85 })); scene.add(drops);
-    mogiMat = new THREE.MeshLambertMaterial({ color: 0xffa040, emissive: 0x5a2600 });
+    mogiMat = new THREE.MeshLambertMaterial({ color: 0x2c313a });
     mogi = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), mogiMat); scene.add(mogi);
-    mogiGhostMat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.28, depthTest: false, depthWrite: false });
+    mogiGhostMat = new THREE.MeshBasicMaterial({ color: 0x2c313a, transparent: true, opacity: 0.32, depthTest: false, depthWrite: false });
     mogiGhost = new THREE.Mesh(mogi.geometry, mogiGhostMat); mogiGhost.renderOrder = 8; scene.add(mogiGhost);
     mogiDropGeo = new THREE.BufferGeometry(); mogiDropGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
     mogiDrop = new THREE.LineSegments(mogiDropGeo, drops.material); scene.add(mogiDrop);
+    badgeP = badge('+ΔV'); badgeM = badge('−ΔV'); scene.add(badgeP, badgeM);
     controls.addEventListener('start', () => { if (controls.autoRotate) { /* keep spinning */ } });
     ok = true; loop(); return true;
+  }
+  function badge(text) {
+    const fs = 56, c = document.createElement('canvas'), ctx = c.getContext('2d'), font = `700 ${fs}px ${FONT}`;
+    ctx.font = font; const w = Math.ceil(ctx.measureText(text).width) + 40; c.width = w; c.height = fs + 28;
+    ctx.fillStyle = 'rgba(17,22,30,0.86)'; pill(ctx, 2, 2, w - 4, c.height - 4, (c.height - 4) / 2); ctx.fill();
+    ctx.font = font; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, c.height / 2 + 2);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.minFilter = THREE.LinearFilter;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false }));
+    s.userData.aspect = w / c.height; s.renderOrder = 21; s.visible = false; return s;
   }
   function lineSegs(arr, color, opacity) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
@@ -3003,15 +3045,17 @@ const V3 = (function () {
       const dp = dropsGeo.attributes.position.array; let m = 0;
       for (const ci of [2, 3]) { dp[m++] = c[ci][0]; dp[m++] = -c[ci][2]; dp[m++] = -c[ci][1]; dp[m++] = c[ci][0]; dp[m++] = 0; dp[m++] = -c[ci][1]; }
       dropsGeo.attributes.position.needsUpdate = true; drops.computeLineDistances(); dropsGeo.computeBoundingSphere();
-      const closing = p.open < 0; dikeMat.color.setHex(closing ? 0x4f8dff : 0xff6a3d); dikeMat.emissive.setHex(closing ? 0x0d2a66 : 0x6b1a00);
-      dikeGhost.material.color.setHex(closing ? 0x5b95ff : 0xff7a45); dikeGhostEdge.material.color.setHex(closing ? 0x9cc0ff : 0xffb08a);
+      const closing = p.open < 0, dk = TH.dark, fill = closing ? (dk ? 0x7f8898 : 0x9aa3b2) : (dk ? 0xd6dce6 : 0x2c313a), edge = dk ? 0xffffff : 0x0b0d12;
+      dikeMat.color.setHex(fill); dikeMat.emissive.setHex(dk ? 0x1a1f28 : 0x000000); dikeEdge.material.color.setHex(edge);
+      dikeGhost.material.color.setHex(fill); dikeGhost.material.opacity = dk ? 0.36 : 0.46; dikeGhostEdge.material.color.setHex(edge);
     }
-    mogi.visible = mogiDrop.visible = mogiGhost.visible = !!p.mogiOn;
+    mogi.visible = mogiDrop.visible = mogiGhost.visible = !!p.mogiOn; badgeP.visible = badgeM.visible = false;
     if (p.mogiOn) {
       const dV = effDV(p), r = clamp(0.2 * Math.cbrt(Math.abs(dV) + 0.01), 0.22, 2.4) * Math.sqrt(Math.max(curH, 4) / 15);
       mogi.scale.setScalar(r); mogi.position.set(p.mx, -p.md, -p.my);
-      mogiGhost.scale.setScalar(r); mogiGhost.position.copy(mogi.position); mogiGhostMat.color.setHex(dV >= 0 ? 0xffa040 : 0x8f7dff);
-      mogiMat.color.setHex(dV >= 0 ? 0xffa040 : 0x8f7dff); mogiMat.emissive.setHex(dV >= 0 ? 0x5a2600 : 0x221a66);
+      mogiGhost.scale.setScalar(r); mogiGhost.position.copy(mogi.position);
+      const sc = TH.dark ? 0xd6dce6 : 0x2c313a; mogiMat.color.setHex(sc); mogiMat.emissive.setHex(TH.dark ? 0x1a1f28 : 0x000000); mogiGhostMat.color.setHex(sc);
+      const bd = dV >= 0 ? badgeP : badgeM, bh = Math.max(curH, 4) * 0.045; bd.visible = true; bd.scale.set(bh * bd.userData.aspect, bh, 1); bd.position.set(p.mx + r * 1.2 + bh * bd.userData.aspect * 0.5, -p.md + r * 1.1, -p.my);
       const mp = mogiDropGeo.attributes.position.array; mp[0] = p.mx; mp[1] = -p.md + r; mp[2] = -p.my; mp[3] = p.mx; mp[4] = 0; mp[5] = -p.my;
       mogiDropGeo.attributes.position.needsUpdate = true; mogiDrop.computeLineDistances(); mogiDropGeo.computeBoundingSphere();
     }
@@ -3032,7 +3076,7 @@ const V3 = (function () {
     if (prevH > 0 && !resetPending) {
       const off = camera.position.clone().sub(controls.target).multiplyScalar(H / prevH);
       controls.target.copy(tgt); camera.position.copy(tgt).add(off);
-    } else { const k = ((camera.aspect || 1.6) < 1.25 ? 1.38 : 1.1) * (1 + 0.012 * D); controls.target.copy(tgt); camera.position.set(H * 1.7 * k, tgt.y + H * 1.78 * k, H * 2.25 * k); resetPending = false; }
+    } else { const k = ((camera.aspect || 1.6) < 1.25 ? 1.52 : 1.1) * (1 + 0.012 * D); controls.target.copy(tgt); camera.position.set(H * 1.7 * k, tgt.y + H * 1.78 * k, H * 2.25 * k); resetPending = false; }
     camera.near = H * 0.01; camera.far = H * 50; camera.updateProjectionMatrix(); controls.update();
   }
   function update(q) {
@@ -3074,7 +3118,9 @@ function update3DLegend() {
   pa.legend3.innerHTML = `<div>${VIEW_NAME[v].replace(' (unwrapped)', '')}</div>`;
   const c = el('canvas'); c.width = 256; c.height = 1; c.getContext('2d').drawImage(cmStrip(cm, true), 0, 0); pa.legend3.append(c);
   pa.legend3.append(el('div', 'lr', `<span>${kind === 'div' ? fmtS(lo, d) : fmt(lo, d)}</span><span>${kind === 'div' ? fmtS(hi, d) : fmt(hi, d)} ${unit}</span>`));
-  pa.note3.textContent = `Relief ×${Math.round(P.exag).toLocaleString('en-US')} · depth to scale · drag to rotate, scroll to zoom`;
+  const over = P.exag > exagLimit(G.p) * 1.001, ex = Math.round(P.exag).toLocaleString('en-US');
+  pa.note3.classList.toggle('warn', over);
+  pa.note3.textContent = over ? `Relief ×${ex} cuts into the intrusion · use Display → Auto exaggeration` : `Relief ×${ex} · depth to scale · drag to rotate, scroll to zoom`;
 }
 
 /* =========================================================================
@@ -3082,7 +3128,7 @@ function update3DLegend() {
    ========================================================================= */
 const PANELS = {};
 const DBG = { last: null };
-window.DikeLab = { debug: DBG, version: '1.0.0' };
+window.DikeLab = { debug: DBG, version: '1.1.0' };
 let ovRaf = 0;
 function requestOverlays() {
   if (ovRaf) return;
